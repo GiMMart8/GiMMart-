@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>GiMMart 2.2 · Preventivi e computi</title>
+<style>
+:root{--yellow:#f5c400;--dark:#171717;--ink:#242424;--muted:#6b7280;--line:#e5e7eb;--bg:#f4f4f2}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--dark);color:white;padding:18px max(16px,calc((100% - 1100px)/2));border-bottom:5px solid var(--yellow)}
+.brand{display:flex;align-items:center;gap:12px}.logo{background:var(--yellow);color:#171717;font-weight:900;font-size:21px;padding:9px 12px;border-radius:7px;letter-spacing:-1px}.brand small{display:block;color:#ddd;margin-top:3px}
+main{max-width:1100px;margin:20px auto;padding:0 14px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px}.tabs button{white-space:nowrap}
+button,.btn{border:0;border-radius:9px;padding:11px 14px;font-weight:700;background:var(--yellow);color:#171717;cursor:pointer}
+button.secondary{background:#e8e8e5;color:#222}button.dark{background:#222;color:white}button.danger{background:#fee2e2;color:#991b1b}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:15px;box-shadow:0 2px 8px #00000008}
+h1{font-size:23px;margin:0 0 14px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:13px;font-weight:700}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;font:inherit;background:white}.field textarea{min-height:70px}
+.full{grid-column:1/-1}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.total{background:#222;color:white;border-radius:12px;padding:15px}.total strong{font-size:26px;color:var(--yellow)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line)}th{font-size:12px;color:#555}td input{width:100%;min-width:65px;padding:7px;border:1px solid #ddd;border-radius:6px}
+.itemwrap{overflow-x:auto}.itemwrap table{min-width:650px}.hidden{display:none!important}.quote-card{padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}.badge{background:#fff4bf;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}
+.notice{background:#fff8d8;border-left:4px solid var(--yellow);padding:11px;border-radius:7px;font-size:13px;line-height:1.45}
+@media(min-width:750px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){main{margin:12px auto}.grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:13px}.tabs button{padding:10px}}
+@media print{.print-only{display:block!important}body{background:white}header,.tabs,.no-print,.notice{display:none!important}main{max-width:none;margin:0;padding:0}main>section:not(#quoteEditor){display:none!important}.panel{border:0;box-shadow:none;padding:0;margin-bottom:12px}.print-only{display:block!important}#quoteEditor .editor-only{display:none!important}#quoteEditor{display:block!important}.itemwrap table{min-width:0}td input{border:0;padding:0;background:transparent}button{display:none}#quoteEditor .total{print-color-adjust:exact;-webkit-print-color-adjust:exact}#quoteEditor .field input,#quoteEditor .field textarea,#quoteEditor .field select{border:0;padding:2px;background:transparent}#quoteEditor .field label{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">GiMMart</div><div><b>PREVENTIVI EDILI</b><small>Computo metrico · Listino · Archivio lavori</small></div></div></header>
+<main>
+<div class="tabs no-print">
+<button onclick="show('home')">Dashboard</button><button class="secondary" onclick="newQuote()">Nuovo preventivo</button><button class="secondary" onclick="show('archive')">Archivio</button><button class="secondary" onclick="show('prices')">Listino prezzi</button><button class="secondary" onclick="show('backup')">Backup e dati</button><button class="secondary" onclick="show('assistant')">Assistente</button>
+</div>
+<section id="home">
+<div class="panel"><div class="between"><div><h1>Benvenuto in GiMMart</h1><div class="muted">Gestisci preventivi e computi metrici anche senza connessione Internet.</div></div><span class="badge">OFFLINE</span></div></div>
+<div class="grid three">
+<div class="panel"><div class="muted">Preventivi salvati</div><h1 id="countQuotes">0</h1></div>
+<div class="panel"><div class="muted">Voci nel listino</div><h1 id="countPrices">0</h1></div>
+<div class="panel"><div class="muted">Totale preventivi salvati</div><h1 id="sumQuotes">€ 0,00</h1></div>
+</div>
+<div class="panel"><h2>Inizia da qui</h2><div class="row"><button onclick="newQuote()">Crea un preventivo</button><button class="secondary" onclick="show('prices')">Gestisci i prezzi</button><button class="secondary" onclick="show('backup')">Esporta una copia di sicurezza</button></div></div>
+<div class="notice">I prezzi GiMMart sono stime indicative modificabili, non prezziari ufficiali. Importa un CSV del prezzario ufficiale Campania, dopo averne verificato anno, fonte e formato; potrai poi cercare e inserire le voci nel preventivo.</div>
+</section>
+
+<section id="quoteEditor" class="hidden">
+<div class="panel print-only hidden" id="printCompany"></div>
+<div class="panel">
+<div class="between"><h1 id="quoteTitle">Nuovo preventivo</h1><button class="secondary no-print" onclick="show('home')">Torna alla dashboard</button></div>
+<div class="grid">
+<div class="field"><label>Numero preventivo</label><input id="qNumber"></div>
+<div class="field"><label>Data</label><input id="qDate" type="date"></div>
+<div class="field"><label>Telefono cliente (WhatsApp)</label><input id="qPhone" type="tel" placeholder="Es. 3331234567"></div>
+<div class="field"><label>Cliente</label><input id="qClient" placeholder="Nome e cognome / azienda"></div>
+<div class="field"><label>Indirizzo cliente / cantiere</label><input id="qAddress" placeholder="Indirizzo"></div>
+<div class="field full"><label>Oggetto dei lavori</label><input id="qObject" placeholder="Es. Ristrutturazione appartamento"></div>
+</div>
+</div>
+<div class="panel">
+<div class="between"><h2>Computo metrico</h2><button class="no-print" onclick="addLine()">+ Aggiungi riga</button></div>
+<div class="field no-print" style="margin-bottom:12px"><label>Cerca una voce nel listino e aggiungila</label><div class="row"><input id="priceSearch" placeholder="Codice o descrizione" style="flex:1;padding:11px;border:1px solid #ddd;border-radius:8px" oninput="searchPrices()"><select id="priceResults" style="flex:1;padding:11px;border:1px solid #ddd;border-radius:8px"><option value="">Seleziona una voce…</option></select><button onclick="addSelectedPrice()">Inserisci</button></div></div>
+<div class="itemwrap"><table><thead><tr><th>Descrizione lavorazione</th><th>U.M.</th><th>Quantità</th><th>Prezzo €</th><th>Importo €</th><th class="no-print"></th></tr></thead><tbody id="lines"></tbody></table></div>
+<div class="grid" style="margin-top:15px">
+<div class="field"><label>Sconto complessivo (%)</label><input id="qDiscount" type="number" min="0" max="100" step="0.01" value="0" oninput="calc()"></div>
+<div class="field"><label>IVA (%)</label><select id="qVat" onchange="calc()"><option value="10">10%</option><option value="22">22%</option><option value="4">4%</option><option value="0">0%</option></select></div>
+</div>
+<div class="total" style="margin-top:14px"><div class="between"><span>Imponibile</span><b id="subtotal">€ 0,00</b></div><div class="between"><span>Sconto</span><b id="discountValue">€ 0,00</b></div><div class="between"><span>IVA</span><b id="vatValue">€ 0,00</b></div><hr style="border-color:#555"><div class="between"><span>TOTALE</span><strong id="grandTotal">€ 0,00</strong></div></div>
+<div class="field" style="margin-top:14px"><label>Note e condizioni</label><textarea id="qNotes" placeholder="Tempi, modalità di pagamento, esclusioni…"></textarea></div>
+<div class="row no-print" style="margin-top:15px"><button onclick="saveQuote()">Salva preventivo</button><button class="dark" onclick="printQuote()">Genera PDF / Stampa</button><button class="secondary" onclick="exportQuoteCSV()">Esporta computo CSV</button><button class="secondary" onclick="shareWhatsApp()">Condividi su WhatsApp</button></div>
+</div>
+</section>
+
+<section id="archive" class="hidden"><div class="panel"><h1>Archivio preventivi</h1><p class="muted">Puoi aggiornare manualmente lo stato di ciascun preventivo. Le risposte WhatsApp non vengono sincronizzate automaticamente.</p><div id="quoteList"></div></div></section>
+<section id="prices" class="hidden">
+<div class="panel"><h1>Listino prezzi GiMMart</h1><p class="notice">Le voci GM sono prezzi indicativi di esempio, non quotazioni verificate e non il prezzario ufficiale Campania.</p><p class="muted">Le voci sono modificabili. Puoi aggiungere prezzi aziendali oppure importare un CSV del prezziario regionale.</p><p><a href="https://prezzario.regione.campania.it/" target="_blank" rel="noopener">Apri il prezzario ufficiale Regione Campania 2026 ↗</a> — scarica il CSV e importalo qui. Le voci ufficiali non sono preinstallate.</p>
+<div class="grid">
+<div class="field"><label>Codice</label><input id="pCode" placeholder="Es. GM001"></div><div class="field"><label>Unità di misura</label><input id="pUnit" placeholder="m², ml, cad…" value="m²"></div>
+<div class="field full"><label>Descrizione</label><input id="pDesc" placeholder="Descrizione lavorazione"></div>
+<div class="field"><label>Prezzo unitario (€)</label><input id="pPrice" type="number" step="0.01" placeholder="0,00"></div>
+<div class="field"><label>Categoria / fonte</label><input id="pCategory" placeholder="Es. Cartongesso / Campania 2026"></div>
+</div><div class="row" style="margin-top:12px"><button onclick="addPrice()">Aggiungi voce</button><button class="secondary" onclick="document.getElementById('csvInput').click()">Importa prezziario CSV</button><input id="csvInput" class="hidden" type="file" accept=".csv,text/csv" onchange="importPrices(event)"></div>
+<div class="itemwrap" style="margin-top:15px"><table><thead><tr><th>Codice</th><th>Descrizione</th><th>U.M.</th><th>Prezzo €</th><th>Fonte</th><th></th></tr></thead><tbody id="priceTable"></tbody></table></div>
+</div></section>
+<section id="assistant" class="hidden"><div class="panel"><h1>Assistente preventivi GiMMart</h1><p class="notice">Assistente locale con suggerimenti preimpostati: non è un servizio di intelligenza artificiale online. I prezzi sono indicativi, non ufficiali.</p><div class="field"><label>Descrivi il lavoro</label><textarea id="assistantText" placeholder="Es. tinteggiatura pareti 85 m², rasatura 30 m²"></textarea></div><div class="row" style="margin-top:12px"><button onclick="assistantSuggest()">Prepara righe del computo</button></div><div id="assistantResult" class="muted" style="margin-top:12px"></div></div></section>
+<section id="backup" class="hidden"><div class="panel"><h1>Dati aziendali per PDF</h1><div class="grid"><div class="field"><label>Ragione sociale</label><input id="companyName" placeholder="GiMMart"></div><div class="field"><label>Partita IVA / CF</label><input id="companyVat"></div><div class="field"><label>Telefono</label><input id="companyPhone"></div><div class="field"><label>Email</label><input id="companyEmail"></div><div class="field full"><label>Indirizzo aziendale</label><input id="companyAddress"></div></div><div class="row" style="margin-top:12px"><button onclick="saveCompany()">Salva dati aziendali</button></div></div><div class="panel"><h1>Backup e dati</h1><p>Salva periodicamente una copia di sicurezza: i dati sono conservati nel browser di questo dispositivo.</p><div class="row"><button onclick="backup()">Scarica backup completo</button><button class="secondary" onclick="document.getElementById('backupInput').click()">Ripristina backup</button><input id="backupInput" class="hidden" type="file" accept=".json,application/json" onchange="restore(event)"></div><hr style="border:0;border-top:1px solid #eee;margin:18px 0"><div class="notice">Nota iPhone: conserva il file HTML nell'app File e riaprilo con Safari. Per non perdere i dati, usa spesso “Scarica backup completo”. La disponibilità della memoria locale può dipendere da come iOS apre il file.</div><p class="muted">Il programma funziona senza Internet dopo aver scaricato il file. Non invia dati a server.</p></div></section>
+</main>
+<script>
+const KEY='gimmart_offline_v1';
+let data={quotes:[],prices:[
+{code:'GM001',desc:'Fornitura e posa in opera di parete in cartongesso standard',unit:'m²',price:32,category:'Esempio GiMMart'},
+{code:'GM002',desc:'Fornitura e posa in opera di controsoffitto in cartongesso',unit:'m²',price:30,category:'Esempio GiMMart'},
+{code:'GM003',desc:'Rasatura e carteggiatura pareti',unit:'m²',price:8,category:'Esempio GiMMart'},
+{code:'GM004',desc:'Tinteggiatura interna a due mani',unit:'m²',price:7,category:'Esempio GiMMart'}
+]};
+let currentId=null, currentLines=[];
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.quotes)&&Array.isArray(d.prices))data=d}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Memoria del browser non disponibile: scarica subito un backup.')}updateDashboard()}
+function money(n){return '€ '+(Number(n)||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function show(id){['home','quoteEditor','archive','prices','backup','assistant'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='archive')renderQuotes();if(id==='prices')renderPrices();if(id==='home')updateDashboard()}
+function updateDashboard(){document.getElementById('countQuotes').textContent=data.quotes.length;document.getElementById('countPrices').textContent=data.prices.length;document.getElementById('sumQuotes').textContent=money(data.quotes.reduce((s,q)=>s+q.total,0))}
+function newQuote(){currentId=null;currentLines=[];document.getElementById('quoteTitle').textContent='Nuovo preventivo';document.getElementById('qNumber').value='GM-'+new Date().getFullYear()+'-'+String(data.quotes.length+1).padStart(3,'0');document.getElementById('qDate').value=new Date().toISOString().slice(0,10);['qClient','qPhone','qAddress','qObject','qNotes'].forEach(x=>document.getElementById(x).value='');document.getElementById('qDiscount').value=0;document.getElementById('qVat').value=10;renderLines();searchPrices();calc();show('quoteEditor')}
+function addLine(v={}){currentLines.push({desc:v.desc||'',unit:v.unit||'m²',qty:v.qty===undefined?1:Number(v.qty)||0,price:Number(v.price)||0});renderLines();calc()}
+function renderLines(){let b=document.getElementById('lines');b.innerHTML='';currentLines.forEach((l,i)=>{let tr=document.createElement('tr');tr.innerHTML=`<td><input aria-label="Descrizione" value="${esc(l.desc)}" onchange="changeLine(${i},'desc',this.value)"></td><td><input aria-label="Unità" value="${esc(l.unit)}" onchange="changeLine(${i},'unit',this.value)"></td><td><input aria-label="Quantità" type="number" step="0.01" value="${l.qty}" onchange="changeLine(${i},'qty',this.value)"></td><td><input aria-label="Prezzo" type="number" step="0.01" value="${l.price}" onchange="changeLine(${i},'price',this.value)"></td><td>${money(l.qty*l.price)}</td><td class="no-print"><button class="danger" onclick="removeLine(${i})">×</button></td>`;b.appendChild(tr)})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function changeLine(i,k,v){currentLines[i][k]=['qty','price'].includes(k)?Number(v)||0:v;renderLines();calc()}
+function removeLine(i){currentLines.splice(i,1);renderLines();calc()}
+function calc(){let sub=currentLines.reduce((s,l)=>s+l.qty*l.price,0),disc=sub*(Number(document.getElementById('qDiscount').value)||0)/100,base=sub-disc,vat=base*(Number(document.getElementById('qVat').value)||0)/100;document.getElementById('subtotal').textContent=money(sub);document.getElementById('discountValue').textContent=money(disc);document.getElementById('vatValue').textContent=money(vat);document.getElementById('grandTotal').textContent=money(base+vat);return{sub,disc,base,vat,total:base+vat}}
+function searchPrices(){let q=(document.getElementById('priceSearch').value||'').toLowerCase(),s=document.getElementById('priceResults');s.innerHTML='<option value="">Seleziona una voce…</option>';data.prices.filter(p=>(p.desc+' '+p.code+' '+p.category).toLowerCase().includes(q)).slice(0,100).forEach((p,i)=>{let o=document.createElement('option');o.value=data.prices.indexOf(p);o.textContent=`${p.code||''} ${p.desc} — ${p.unit} · ${money(p.price)}`;s.appendChild(o)})}
+function addSelectedPrice(){let i=document.getElementById('priceResults').value;if(i==='')return;let p=data.prices[Number(i)];addLine({desc:p.desc,unit:p.unit,price:p.price,qty:1})}
+function saveQuote(){if(!document.getElementById('qClient').value.trim()){alert('Inserisci il nome del cliente.');return}let c=calc(),q={id:currentId||Date.now(),number:document.getElementById('qNumber').value,date:document.getElementById('qDate').value,client:document.getElementById('qClient').value,phone:document.getElementById('qPhone').value,address:document.getElementById('qAddress').value,object:document.getElementById('qObject').value,notes:document.getElementById('qNotes').value,discount:Number(document.getElementById('qDiscount').value)||0,vat:Number(document.getElementById('qVat').value),lines:JSON.parse(JSON.stringify(currentLines)),...c};let i=data.quotes.findIndex(x=>x.id===q.id);if(i>=0){q.status=data.quotes[i].status||'bozza';data.quotes[i]=q;}else data.quotes.push(q);currentId=q.id;persist();alert('Preventivo salvato.');}
+function renderQuotes(){let el=document.getElementById('quoteList');el.innerHTML='';if(!data.quotes.length){el.textContent='Nessun preventivo salvato.';return}data.quotes.slice().reverse().forEach(q=>{let d=document.createElement('div');d.className='quote-card';d.innerHTML=`<div class="between"><b>${esc(q.number)} · ${esc(q.client)}</b><b>${money(q.total)}</b></div><div class="muted">${esc(q.date)} · ${esc(q.object||'Lavori edili')}</div><div class="row" style="margin-top:9px"><button onclick="editQuote(${q.id})">Apri / modifica</button><button class="secondary" onclick="deleteQuote(${q.id})">Elimina</button><select aria-label="Stato preventivo" onchange="setQuoteStatus(${q.id},this.value)"><option value="bozza" ${(!q.status||q.status==='bozza')?'selected':''}>Bozza</option><option value="inviato" ${q.status==='inviato'?'selected':''}>Inviato</option><option value="accettato" ${q.status==='accettato'?'selected':''}>Accettato</option><option value="rifiutato" ${q.status==='rifiutato'?'selected':''}>Rifiutato</option></select></div>`;el.appendChild(d)})}
+function editQuote(id){let q=data.quotes.find(x=>x.id===id);if(!q)return;currentId=q.id;currentLines=JSON.parse(JSON.stringify(q.lines));document.getElementById('quoteTitle').textContent='Modifica preventivo';[['qNumber','number'],['qDate','date'],['qClient','client'],['qPhone','phone'],['qAddress','address'],['qObject','object'],['qNotes','notes'],['qDiscount','discount'],['qVat','vat']].forEach(([a,b])=>document.getElementById(a).value=q[b]??'');renderLines();calc();show('quoteEditor')}
+function deleteQuote(id){if(confirm('Eliminare questo preventivo?')){data.quotes=data.quotes.filter(q=>q.id!==id);persist();renderQuotes()}}
+function addPrice(){let desc=document.getElementById('pDesc').value.trim();if(!desc){alert('Inserisci la descrizione.');return}data.prices.push({code:document.getElementById('pCode').value,desc,unit:document.getElementById('pUnit').value||'cad',price:Number(document.getElementById('pPrice').value)||0,category:document.getElementById('pCategory').value||'Listino GiMMart'});['pCode','pDesc','pPrice','pCategory'].forEach(x=>document.getElementById(x).value='');persist();renderPrices()}
+function renderPrices(){let b=document.getElementById('priceTable');b.innerHTML='';data.prices.forEach((p,i)=>{let tr=document.createElement('tr');tr.innerHTML=`<td>${esc(p.code)}</td><td>${esc(p.desc)}</td><td>${esc(p.unit)}</td><td><input type="number" step="0.01" value="${p.price}" onchange="data.prices[${i}].price=Number(this.value)||0;persist()"></td><td>${esc(p.category)}</td><td><button class="danger" onclick="delPrice(${i})">×</button></td>`;b.appendChild(tr)})}
+function delPrice(i){if(confirm('Eliminare questa voce dal listino?')){data.prices.splice(i,1);persist();renderPrices()}}
+function parseCSV(text){let lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());return lines.map(line=>{let out=[],v='',q=false;for(let i=0;i<line.length;i++){let c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++}else if(c==='"')q=!q;else if((c===';'||c===','||c==='\t')&&!q){out.push(v.trim());v=''}else v+=c}out.push(v.trim());return out})}
+function importPrices(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let rows=parseCSV(r.result);let start=0;if(rows.length&&/descr|description/i.test(rows[0].join(' ')))start=1;let added=0;for(let row of rows.slice(start)){if(row.length<3)continue;let vals=row.map(x=>x.replace(',','.'));let priceIndex=-1;for(let j=vals.length-1;j>=0;j--)if(/^-?\d+(\.\d+)?$/.test(vals[j])){priceIndex=j;break}if(priceIndex<1)continue;let desc=row.slice(1,priceIndex).join(' ').trim()||row[0];data.prices.push({code:row[0],desc,unit:row[priceIndex-1]||'cad',price:Number(vals[priceIndex]),category:'Importato da CSV'});added++}persist();renderPrices();alert('Voci importate: '+added+'. Controlla le colonne: il formato CSV del prezziario potrebbe richiedere un adattamento.');e.target.value=''};r.readAsText(f)}
+function setQuoteStatus(id,status){let q=data.quotes.find(x=>x.id===id);if(q){q.status=status;q.statusUpdated=new Date().toISOString();persist();renderQuotes()}}
+function shareWhatsApp(){let client=document.getElementById('qClient').value.trim(),number=document.getElementById('qNumber').value,total=calc().total;if(!client){alert('Inserisci il cliente prima di condividere.');return}let msg=`GiMMart - Preventivo ${number}\nCliente: ${client}\nTotale: ${money(total)}\nPer accettare o rifiutare, rispondi a questo messaggio con ACCETTO oppure RIFIUTO. La risposta sarà registrata manualmente da GiMMart.\nIl PDF va allegato separatamente dopo averlo salvato con Stampa / Salva PDF.`;window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
+function assistantSuggest(){let t=document.getElementById('assistantText').value.toLowerCase(),matches=[];let rules=[[/tintegg|pittur|imbianc/, 'GM004'],[/rasatur|stuccatur/,'GM003'],[/controsoffitt/,'GM002'],[/cartongess|parete divisoria/,'GM001']];for(let [re,code] of rules){if(re.test(t)){let p=data.prices.find(x=>x.code===code);if(p){let m=t.match(/(\d+(?:[.,]\d+)?)\s*(?:m²|mq|metri quadri)/i);matches.push({...p,qty:m?Number(m[1].replace(',','.')):1})}}}if(!matches.length){document.getElementById('assistantResult').textContent='Nessuna lavorazione riconosciuta. Prova con tinteggiatura, rasatura, controsoffitto o cartongesso.';return}newQuote();matches.forEach(x=>addLine(x));calc();document.getElementById('qObject').value=t;alert('Righe suggerite inserite: verifica quantità e prezzi prima di salvare.')}
+function seedPrices(){const extra=[
+['GM005','Preparazione e protezione superfici prima della tinteggiatura','m²',2.5,'Preparazione'],
+['GM006','Applicazione fissativo acrilico su pareti','m²',2.8,'Imbiancatura'],
+['GM007','Tinteggiatura lavabile interna due mani','m²',8.5,'Imbiancatura'],
+['GM008','Tinteggiatura traspirante interna due mani','m²',7.5,'Imbiancatura'],
+['GM009','Tinteggiatura soffitti due mani','m²',9,'Imbiancatura'],
+['GM010','Rimozione carta da parati esistente','m²',6,'Carta da parati'],
+['GM011','Posa carta da parati esclusa fornitura','m²',18,'Carta da parati'],
+['GM012','Fornitura e posa carta da parati standard','m²',35,'Carta da parati'],
+['GM013','Parete cartongesso con isolamento interno','m²',49,'Cartongesso'],
+['GM014','Controsoffitto cartongesso con struttura','m²',38,'Cartongesso'],
+['GM015','Velette in cartongesso','ml',28,'Cartongesso'],
+['GM016','Cassonetto copritubo in cartongesso','ml',32,'Cartongesso'],
+['GM017','Rasatura completa pareti','m²',11,'Rasatura'],
+['GM018','Ripristino localizzato intonaco','m²',22,'Ripristini'],
+['GM019','Decorazione parete effetto materico','m²',38,'Decorazioni'],
+['GM020','Progettazione distribuzione interna preliminare','cad',250,'Progettazione'],
+['GM021','Sopralluogo e rilievo misure','cad',80,'Progettazione'],
+['GM022','Posa battiscopa esclusa fornitura','ml',9,'Finiture'],
+['GM023','Smaltimento materiali di risulta (stima)','m³',75,'Smaltimento'],
+['GM024','Pulizia finale del cantiere','m²',3.5,'Finiture']];let changed=false;for(let [code,desc,unit,price,cat] of extra){if(!data.prices.some(p=>p.code===code)){data.prices.push({code,desc,unit,price,category:'Indicativo GiMMart · '+cat});changed=true}}if(changed)persist()}
+function backup(){download('gimmart-backup.json',JSON.stringify({...data,company:readCompany()},null,2),'application/json')}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.quotes)||!Array.isArray(d.prices))throw 0;data=d;persist();if(d.company){localStorage.setItem('gimmart_company_v1',JSON.stringify(d.company));loadCompany()}alert('Backup ripristinato.');show('home')}catch(x){alert('File di backup non valido.')}e.target.value=''};r.readAsText(f)}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function exportQuoteCSV(){let rows=[['Descrizione','UM','Quantita','Prezzo unitario','Importo'],...currentLines.map(l=>[l.desc,l.unit,l.qty,l.price,l.qty*l.price])];let csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');download('computo-gimmart.csv','\uFEFF'+csv,'text/csv;charset=utf-8')}
+
+// Dati aziendali e stampa PDF: il PDF viene salvato tramite la finestra di stampa del dispositivo.
+const COMPANY_KEY='gimmart_company_v1';
+const COMPANY_FIELDS=['companyName','companyVat','companyPhone','companyEmail','companyAddress'];
+function readCompany(){return Object.fromEntries(COMPANY_FIELDS.map(k=>[k,document.getElementById(k).value.trim()]))}
+function saveCompany(){try{localStorage.setItem(COMPANY_KEY,JSON.stringify(readCompany()));alert('Dati aziendali salvati.')}catch(e){alert('Impossibile salvare: verifica la memoria del browser e scarica un backup.')}}
+function loadCompany(){let c={};try{c=JSON.parse(localStorage.getItem(COMPANY_KEY)||'{}')||{}}catch(e){}COMPANY_FIELDS.forEach(k=>document.getElementById(k).value=c[k]||'')}
+function printQuote(){
+  if(!document.getElementById('qClient').value.trim()){alert('Inserisci prima il nome del cliente.');return}
+  const c=readCompany();
+  const details=[c.companyName||'GiMMart',c.companyVat&&'P.IVA / CF: '+c.companyVat,c.companyAddress,c.companyPhone&&'Tel: '+c.companyPhone,c.companyEmail].filter(Boolean);
+  document.getElementById('printCompany').innerHTML='<h2>'+details.map(esc).join(' · ')+'</h2><p>Preventivo '+esc(document.getElementById('qNumber').value)+' · '+esc(document.getElementById('qDate').value)+'</p>';
+  document.getElementById('printCompany').classList.remove('hidden');
+  window.print();
+}
+
+load();seedPrices();loadCompany();updateDashboard();show('home');
+</script>
+</body></html>
