@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<title>GiMMart — Preventivi edili</title>
+<style>
+:root{--ink:#171717;--yellow:#f4c400;--paper:#f5f5f2;--muted:#6b6b66;--line:#deded8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--ink);color:white;padding:22px 18px 18px;border-bottom:5px solid var(--yellow)}
+.brand{font-size:27px;font-weight:900;letter-spacing:-1px}.brand span{color:var(--yellow)}header p{margin:5px 0 0;color:#d1d1cb;font-size:13px}
+main{max-width:850px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;margin:0 0 16px}
+nav button,.btn{border:0;border-radius:9px;padding:11px 14px;font-weight:700;background:#e4e4de;color:var(--ink);white-space:nowrap}
+nav button.active,.primary{background:var(--yellow);color:#111}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 13px}label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d3d3cc;border-radius:8px;background:white;font:inherit;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wide{grid-column:1/-1}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.itemtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.itemtop strong{font-size:14px}
+.itemgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.small{font-size:12px;color:var(--muted)}.totals{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:14px}.grand{font-size:21px;font-weight:900;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1}
+button{cursor:pointer}.danger{background:#f5e5e2;color:#8c2114}.secondary{background:#ededeb}
+#signature{width:100%;height:150px;border:1px dashed #aaa;border-radius:8px;touch-action:none;background:#fff}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.itemgrid{grid-template-columns:1fr 1fr}}
+@media print{section[hidden]{display:none!important}nav{display:none!important}#signature{height:150px!important}body{background:white}header{background:white;color:black;border-bottom:3px solid #111;padding:10px 0}header p{color:#333}main{padding:0}.no-print,nav,.remove{display:none!important}.panel{border:0;padding:8px 0;break-inside:avoid}.item{break-inside:avoid}input,textarea{border:0;padding:3px 0}.small{color:#333}footer{display:none}}
+.print-only{display:none} .archive-actions{display:flex;gap:5px;flex-wrap:wrap}.archive-actions button{padding:8px}.hint{padding:9px;background:#fff8d8;border-radius:8px;font-size:12px;margin:8px 0} nav{scrollbar-width:thin} button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #9a7600;outline-offset:2px}
+@media print{.print-only{display:block}#printCompany{padding:10px 0;border-top:1px solid #bbb;white-space:pre-line}#catalogPick,#addCatalog{display:none!important}#quote{display:block!important}#saved,#clients,#catalog,#settings,#help{display:none!important} .panel:has(#signature){display:none} .item input{width:100%} .grand{font-size:19px} #quote .actions{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="brand">GiM<span>Mart</span></div><p>GESTIONE PREVENTIVI EDILI · VERSIONE OFFLINE CORRETTA</p></header>
+<main><div id="storageNotice" class="panel no-print" hidden style="border-left:5px solid #b45309;background:#fff8e7"><strong>Attenzione: archivio non disponibile in questo visualizzatore.</strong><p class="small">Puoi compilare il preventivo, ma per conservarlo usa Esporta backup. Apri il file in un browser che consenta l’archiviazione locale.</p></div>
+<nav class="no-print"><button class="active" data-tab="quote">Preventivo</button><button data-tab="saved">Archivio</button><button data-tab="clients">Clienti</button><button data-tab="catalog">Listino</button><button data-tab="settings">Azienda</button><button data-tab="help">Guida</button></nav>
+<section id="quote">
+<div class="panel">
+<h2>Dati del preventivo</h2>
+<div class="grid">
+<div><label>Numero preventivo</label><input id="number" placeholder="Es. 001/2026"></div>
+<div><label>Data</label><input id="date" type="date"></div>
+<div><label>Cliente</label><input id="client" placeholder="Nome e cognome" list="clientNames"><datalist id="clientNames"></datalist></div>
+<div><label>Telefono cliente</label><input id="phone" type="tel" placeholder="+39..."></div>
+<div class="wide"><label>Indirizzo / luogo lavori</label><input id="address" placeholder="Via, Comune (SA)"></div>
+<div class="wide"><label>Oggetto dei lavori</label><textarea id="subject" rows="2" placeholder="Descrizione sintetica dei lavori"></textarea></div>
+</div>
+</div>
+<div class="panel">
+<div class="itemtop"><h2>Voci di lavorazione</h2><button class="btn primary no-print" id="add">+ Aggiungi voce</button></div>
+<div class="actions no-print" style="margin:8px 0"><select id="catalogPick" aria-label="Seleziona lavorazione dal listino"><option value="">Scegli dal listino…</option></select><button class="btn secondary" id="addCatalog">Inserisci</button></div><div id="items"></div>
+<p class="small">Inserisci quantità, unità di misura e prezzo unitario. I prezzi sono modificabili e non costituiscono un prezzario ufficiale.</p>
+</div>
+<div class="panel">
+<h2>Riepilogo economico</h2>
+<div class="grid"><div><label>Stato</label><select id="status"><option>Bozza</option><option>Inviato</option><option>Accettato</option><option>Rifiutato</option><option>Completato</option></select></div><div><label>IVA</label><select id="vat"><option value="10">10% agevolata</option><option value="22">22%</option><option value="0">Esente / 0%</option></select></div><div><label>Sconto (€)</label><input id="discount" type="number" min="0" step=".01" value="0"></div></div>
+<div class="totals" style="margin-top:14px"><span>Totale lavori</span><strong id="subtotal">€ 0,00</strong><span>Sconto</span><strong id="discountOut">€ 0,00</strong><span>Imponibile</span><strong id="taxable">€ 0,00</strong><span>IVA</span><strong id="vatOut">€ 0,00</strong></div>
+<div class="totals grand"><span>TOTALE PREVENTIVO</span><strong id="total">€ 0,00</strong></div>
+</div>
+<div class="panel">
+<h2>Note e condizioni</h2><textarea id="notes" rows="3" placeholder="Tempi, modalità di pagamento, esclusioni, validità del preventivo..."></textarea>
+</div>
+<div class="panel">
+<h2>Firma del cliente</h2><canvas id="signature"></canvas><div class="actions no-print" style="margin-top:8px"><button class="btn secondary" id="clearSig">Cancella firma</button></div>
+</div>
+<div class="actions no-print">
+<button class="btn primary" id="save">Salva preventivo</button><button class="btn" id="pdf">Stampa / Salva PDF</button><button class="btn" id="wa">Invia WhatsApp</button><button class="btn danger" id="new">Nuovo</button>
+</div>
+</section>
+<section id="saved" hidden><div class="panel"><h2>Preventivi salvati su questo dispositivo</h2><label for="archiveSearch">Cerca per cliente, numero o lavori</label><input id="archiveSearch" placeholder="Cerca preventivo…" autocomplete="off"><div class="actions no-print" style="margin-bottom:12px"><button class="btn primary" id="export">Esporta backup</button><button class="btn" id="importBtn">Importa backup</button><input id="importFile" type="file" accept="application/json,.json" hidden></div><div id="archive"></div><p class="small">I dati restano nel browser di questo dispositivo. Esporta periodicamente un backup JSON: cancellando i dati del browser potresti perdere i preventivi.</p></div></section>
+<section id="clients" hidden><div class="panel"><h2>Rubrica clienti</h2><p class="small">I clienti vengono aggiunti automaticamente quando salvi un preventivo. Puoi selezionarli per compilare i dati.</p><div id="clientList"></div></div></section>
+<section id="catalog" hidden><div class="panel"><h2>Listino personalizzato</h2><p class="small">Prezzi indicativi di esempio impostati a zero: inserisci i tuoi prezzi effettivi. Non è un prezzario ufficiale.</p><div class="grid"><div class="wide"><label>Descrizione lavorazione</label><input id="catalogDesc" placeholder="Es. Tinteggiatura pareti"></div><div><label>Unità</label><input id="catalogUnit" value="m²"></div><div><label>Prezzo unitario (€)</label><input id="catalogPrice" type="number" min="0" step="0.01" value="0"></div></div><button class="btn primary" id="catalogSave" style="margin-top:12px">Aggiungi al listino</button><div id="catalogList"></div></div></section>
+<section id="settings" hidden><div class="panel"><h2>Dati aziendali</h2><div class="grid"><div class="wide"><label>Ragione sociale</label><input id="companyName" placeholder="GiMMart"></div><div><label>Partita IVA / Codice fiscale</label><input id="companyTax"></div><div><label>Telefono</label><input id="companyPhone" type="tel"></div><div class="wide"><label>Indirizzo</label><input id="companyAddress"></div><div class="wide"><label>Email</label><input id="companyEmail" type="email"></div></div><button class="btn primary" id="companySave" style="margin-top:12px">Salva dati azienda</button><p class="small">I dati saranno visibili nella stampa del preventivo.</p></div></section>
+<section id="help" hidden><div class="panel"><h2>Come usare GiMMart</h2><ol><li>Compila i dati del cliente.</li><li>Aggiungi una voce per ogni lavorazione e inserisci quantità e prezzo unitario.</li><li>Controlla IVA, sconto e totale.</li><li>Salva il preventivo nell'archivio del dispositivo.</li><li>Usa “Stampa / Salva PDF” per creare il PDF oppure WhatsApp per condividere il riepilogo.</li></ol><p><strong>Nota:</strong> questa versione funziona senza connessione per compilare, calcolare e archiviare preventivi. Include un listino personalizzabile, non ufficiale. Non contiene ancora un assistente AI online o sincronizzazione cloud. Verifica sempre aliquota IVA e prezzi applicabili al singolo lavoro.</p></div></section>
+<div id="printCompany" class="print-only"></div><footer>GiMMart · Strumento di lavoro — verifica sempre misure, prezzi, aliquote e condizioni prima dell'invio.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+let rows=[],sigData='',currentId=null;
+const storageKey='gimmart_quotes';
+const catalogKey='gimmart_catalog_v3',companyKey='gimmart_company_v3',draftKey='gimmart_draft_v3';
+const defaults=[['Tinteggiatura pareti interne','m²',0],['Preparazione e stuccatura superfici','m²',0],['Rasatura pareti','m²',0],['Posa cartongesso pareti','m²',0],['Controsoffitto in cartongesso','m²',0],['Posa carta da parati','m²',0],['Decorazione interni','m²',0],['Progettazione interni','cad',0],['Sopralluogo e rilievo misure','cad',0]].map(([desc,unit,price])=>({desc,unit,price}));
+const volatileStore={};let storageAvailable=true;try{const k='gimmart_storage_test';localStorage.setItem(k,'1');localStorage.removeItem(k)}catch(e){storageAvailable=false;document.getElementById('storageNotice').hidden=false}
+function storeGet(k){try{return localStorage.getItem(k)}catch{return volatileStore[k]||null}}
+function storeSet(k,v){try{localStorage.setItem(k,v);return true}catch{volatileStore[k]=v;storageAvailable=false;document.getElementById('storageNotice').hidden=false;return false}}
+function storeRemove(k){try{localStorage.removeItem(k)}catch{}delete volatileStore[k]}
+function readJSON(key,fallback){try{let x=JSON.parse(storeGet(key));return x??fallback}catch{return fallback}}
+function writeJSON(key,value){try{return storeSet(key,JSON.stringify(value))}catch(e){alert('Impossibile salvare i dati: '+e.message);return false}}
+function catalogData(){let x=readJSON(catalogKey,defaults);return Array.isArray(x)?x:defaults}
+function companyData(){let x=readJSON(companyKey,{});return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}
+function safeNumber(n){let v=Number(n);return Number.isFinite(v)?Math.max(0,v):0}
+function renderCatalog(){let list=catalogData();$('catalogPick').innerHTML='<option value="">Scegli dal listino…</option>'+list.map((x,i)=>`<option value="${i}">${esc(x.desc)} — ${euro(x.price)}/${esc(x.unit)}</option>`).join('');$('catalogList').innerHTML=list.map((x,i)=>`<div class="item itemtop"><div><strong>${esc(x.desc)}</strong><div class="small">${euro(x.price)} / ${esc(x.unit)}</div></div><button class="btn danger" data-catdel="${i}">Elimina</button></div>`).join('');$('catalogList').querySelectorAll('[data-catdel]').forEach(b=>b.onclick=()=>{let a=catalogData();a.splice(+b.dataset.catdel,1);if(writeJSON(catalogKey,a))renderCatalog()})}
+$('catalogSave').onclick=()=>{let desc=$('catalogDesc').value.trim();if(!desc){alert('Inserisci la descrizione.');return}let a=catalogData();a.push({desc,unit:$('catalogUnit').value.trim()||'cad',price:safeNumber($('catalogPrice').value)});if(writeJSON(catalogKey,a)){$('catalogDesc').value='';$('catalogPrice').value='0';renderCatalog()}};
+$('addCatalog').onclick=()=>{let i=$('catalogPick').value;if(i==='')return;let x=catalogData()[+i];if(x)addRow(x)};
+const companyFields=['companyName','companyTax','companyPhone','companyAddress','companyEmail'];
+function refreshCompany(){let c=companyData();companyFields.forEach(k=>$(k).value=c[k]||'');$('printCompany').textContent=[c.companyName||'GiMMart',c.companyTax&&'P.IVA / CF: '+c.companyTax,c.companyAddress,c.companyPhone&&'Tel: '+c.companyPhone,c.companyEmail].filter(Boolean).join(' · ')}
+$('companySave').onclick=()=>{let c={};companyFields.forEach(k=>c[k]=$(k).value.trim());if(writeJSON(companyKey,c)){refreshCompany();alert('Dati aziendali salvati.')}};
+function clientData(){let m=new Map();getArchive().slice().reverse().forEach(q=>{if(q.client&&q.client.trim())m.set(q.client.trim().toLocaleLowerCase('it'),{client:q.client,phone:q.phone||'',address:q.address||''})});return [...m.values()].sort((a,b)=>a.client.localeCompare(b.client,'it'))}
+function renderClients(){let a=clientData();$('clientNames').innerHTML=a.map(x=>`<option value="${esc(x.client)}"></option>`).join('');$('clientList').innerHTML=a.length?a.map((x,i)=>`<div class="item itemtop"><div><strong>${esc(x.client)}</strong><div class="small">${esc(x.phone)} ${esc(x.address)}</div></div><button class="btn" data-client="${i}">Usa</button></div>`).join(''):'<p class="small">Nessun cliente ancora salvato.</p>';$('clientList').querySelectorAll('[data-client]').forEach(b=>b.onclick=()=>{let x=a[+b.dataset.client];$('client').value=x.client;$('phone').value=x.phone;$('address').value=x.address;show('quote')})}
+$('client').addEventListener('change',()=>{let x=clientData().find(c=>c.client.toLocaleLowerCase('it')===$('client').value.trim().toLocaleLowerCase('it'));if(x){if(!$('phone').value)$('phone').value=x.phone;if(!$('address').value)$('address').value=x.address}});
+
+function getArchive(){try{let a=JSON.parse(storeGet(storageKey)||'[]');return Array.isArray(a)?a:[]}catch(e){alert('Impossibile leggere archivio: '+e.message);return []}}
+function putArchive(a){try{return storeSet(storageKey,JSON.stringify(a))}catch(e){alert('Salvataggio non riuscito. Esporta un backup e verifica lo spazio disponibile. '+e.message);return false}}
+function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function addRow(d={}){rows.push({desc:d.desc||'',qty:safeNumber(d.qty??1),unit:d.unit||'m²',price:safeNumber(d.price??0)});renderRows()}
+function renderRows(){
+ $('items').innerHTML='';
+ rows.forEach((r,i)=>{
+  const el=document.createElement('div');el.className='item';
+  el.innerHTML=`<div class="itemtop"><strong>Voce ${i+1}</strong><button class="btn danger remove no-print" data-i="${i}">Rimuovi</button></div>
+  <label>Descrizione lavorazione</label><input data-k="desc" data-i="${i}" value="${esc(r.desc)}" placeholder="Es. Posa pavimento">
+  <div class="itemgrid"><div><label>Quantità</label><input type="number" min="0" step="0.01" data-k="qty" data-i="${i}" value="${r.qty}"></div><div><label>Unità</label><input data-k="unit" data-i="${i}" value="${esc(r.unit)}" placeholder="m², ml, cad"></div><div class="wide"><label>Prezzo unitario (€)</label><input type="number" min="0" step="0.01" data-k="price" data-i="${i}" value="${r.price}"></div></div><div class="small" style="text-align:right;margin-top:8px">Totale voce: <b>${euro(r.qty*r.price)}</b></div>`;
+  $('items').appendChild(el);
+ });
+ $('items').querySelectorAll('input').forEach(x=>x.addEventListener('input',e=>{let i=+e.target.dataset.i,k=e.target.dataset.k;rows[i][k]=['qty','price'].includes(k)?safeNumber(e.target.value):e.target.value;renderTotalsOnly()}));
+ $('items').querySelectorAll('.remove').forEach(b=>b.onclick=()=>{rows.splice(+b.dataset.i,1);renderRows()});
+ totals();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function calc(){let sub=rows.reduce((s,r)=>s+safeNumber(r.qty)*safeNumber(r.price),0),disc=Math.min(Math.max(0,safeNumber($('discount').value)),sub),taxable=sub-disc,vat=taxable*(Number($('vat').value)||0)/100;return{sub,disc,taxable,vat,total:taxable+vat}}
+function totals(){let t=calc();$('subtotal').textContent=euro(t.sub);$('discountOut').textContent=euro(t.disc);$('taxable').textContent=euro(t.taxable);$('vatOut').textContent=euro(t.vat);$('total').textContent=euro(t.total)}
+function renderTotalsOnly(){document.querySelectorAll('#items .item').forEach((el,i)=>{let b=el.querySelector('.small b');if(b)b.textContent=euro((Number(rows[i].qty)||0)*(Number(rows[i].price)||0))});totals()}
+function data(){return {id:currentId||('GM-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),number:$('number').value,date:$('date').value,client:$('client').value,phone:$('phone').value,address:$('address').value,subject:$('subject').value,rows,vat:$('vat').value,discount:$('discount').value,notes:$('notes').value,status:$('status').value,sigData,total:calc().total}}
+function load(d){currentId=d.id||null;$('number').value=d.number||'';$('date').value=d.date||today();$('client').value=d.client||'';$('phone').value=d.phone||'';$('address').value=d.address||'';$('subject').value=d.subject||'';$('vat').value=d.vat??10;$('discount').value=d.discount??0;$('notes').value=d.notes||'';$('status').value=d.status||'Bozza';rows=(Array.isArray(d.rows)?d.rows:[]).map(x=>({desc:String(x.desc||''),qty:safeNumber(x.qty),unit:String(x.unit||'m²'),price:safeNumber(x.price)}));sigData=d.sigData||'';renderRows();drawSig()}
+function archive(){let a=getArchive(),query=$('archiveSearch').value.trim().toLocaleLowerCase('it');let filtered=a.map((d,i)=>({d,i})).filter(({d})=>[d.client,d.number,d.subject,d.status].join(' ').toLocaleLowerCase('it').includes(query));$('archive').innerHTML=filtered.length?'':'<p class="small">Nessun preventivo trovato.</p>';filtered.forEach(({d,i})=>{let div=document.createElement('div');div.className='item';div.innerHTML=`<div class="itemtop"><div><b>${esc(d.number||'Senza numero')} · ${esc(d.client||'Cliente non indicato')}</b><div class="small">${esc(d.date||'')} · ${esc(d.status||'Bozza')} · ${euro(d.total)}</div></div><div class="archive-actions"><button class="btn" data-load="${i}">Apri</button><button class="btn" data-copy="${i}">Duplica</button><button class="btn danger" data-del="${i}">Elimina</button></div></div>`;$('archive').appendChild(div)});$('archive').querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{load(a[+b.dataset.load]);show('quote')});$('archive').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{let d={...a[+b.dataset.copy],id:null,number:'',date:today(),status:'Bozza'};load(d);show('quote');alert('Copia pronta: assegna un numero e salva.')} );$('archive').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Eliminare questo preventivo?')){a.splice(+b.dataset.del,1);if(putArchive(a)){archive();renderClients()}}})}
+function show(id){['quote','saved','clients','catalog','settings','help'].forEach(x=>$(x).hidden=x!==id);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='saved')archive();if(id==='clients')renderClients();if(id==='catalog')renderCatalog();if(id==='settings')refreshCompany()}
+$('archiveSearch').addEventListener('input',archive);
+$('add').onclick=()=>addRow();$('save').onclick=()=>{if(!$('client').value.trim()){alert('Inserisci il nome del cliente prima di salvare.');$('client').focus();return}let d=data(),a=getArchive();let i=a.findIndex(x=>x.id===d.id);if(i>=0)a[i]=d;else a.unshift(d);if(putArchive(a)){currentId=d.id;try{storeRemove(draftKey)}catch{}renderClients();alert('Preventivo salvato su questo dispositivo.')}};
+$('pdf').onclick=()=>{refreshCompany();show('quote');document.activeElement?.blur();setTimeout(()=>window.print(),300)};
+$('new').onclick=()=>{if(confirm('Creare un nuovo preventivo? Prima salva quello attuale.')){load({date:today(),vat:10,rows:[],status:'Bozza'});addRow();$('number').value='';try{storeRemove(draftKey)}catch{}}};
+$('wa').onclick=()=>{let d=data(),t=calc(),msg=`PREVENTIVO GiMMart\nCliente: ${d.client}\nLavori: ${d.subject}\n\n${rows.map(r=>`${r.desc}: ${r.qty} ${r.unit} x ${euro(r.price)} = ${euro(r.qty*r.price)}`).join('\n')}\n\nImponibile: ${euro(t.taxable)}\nIVA ${d.vat}%: ${euro(t.vat)}\nTOTALE: ${euro(t.total)}\n\n${d.notes}`;let url='https://wa.me/'+(d.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg);if(!d.phone)url='https://wa.me/?text='+encodeURIComponent(msg);window.open(url,'_blank')|| (window.location.href=url)};
+$('discount').oninput=totals;$('vat').onchange=totals;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+let canvas=$('signature'),ctx=canvas.getContext('2d'),drawing=false;
+function sizeCanvas(){let r=canvas.getBoundingClientRect(),old=sigData,scale=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*scale));canvas.height=Math.round(150*scale);ctx.setTransform(scale,0,0,scale,0,0);ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#111';if(old)drawSig()}
+function pos(e){let r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+canvas.addEventListener('pointerdown',e=>{drawing=true;try{canvas.setPointerCapture(e.pointerId)}catch{}let p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;let p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();sigData=canvas.toDataURL()});
+canvas.addEventListener('pointerup',()=>{drawing=false;sigData=canvas.toDataURL()});canvas.addEventListener('pointercancel',()=>{drawing=false});
+function drawSig(){ctx.clearRect(0,0,canvas.width,canvas.height);if(sigData){let im=new Image();im.onload=()=>ctx.drawImage(im,0,0,canvas.getBoundingClientRect().width,150);im.src=sigData}}
+$('clearSig').onclick=()=>{sigData='';ctx.clearRect(0,0,canvas.width,canvas.height)};
+$('export').onclick=()=>{let content=JSON.stringify({app:'GiMMart',version:2,exportedAt:new Date().toISOString(),quotes:getArchive()},null,2);let url=URL.createObjectURL(new Blob([content],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='GiMMart_backup_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let payload=JSON.parse(await f.text());let incoming=Array.isArray(payload)?payload:payload.quotes;if(!Array.isArray(incoming)||!incoming.every(x=>x&&typeof x==='object'&&Array.isArray(x.rows)))throw Error('Formato backup non valido');if(!confirm('Importare '+incoming.length+' preventivi? Quelli con lo stesso identificativo verranno aggiornati.'))return;let map=new Map(getArchive().map(x=>[x.id,x]));incoming.forEach((x,i)=>{let id=String(x.id||('import-'+Date.now()+'-'+i));map.set(id,{...x,id,rows:x.rows.map(r=>({desc:String(r.desc||''),qty:Number(r.qty)||0,unit:String(r.unit||'m²'),price:Number(r.price)||0}))})});if(putArchive([...map.values()])){archive();renderClients();alert('Backup importato correttamente.')}}catch(err){alert('Impossibile importare: '+err.message)}finally{e.target.value=''}};
+window.addEventListener('resize',()=>{clearTimeout(window._gimmartResize);window._gimmartResize=setTimeout(sizeCanvas,180)});$('date').value=today();sizeCanvas();renderCatalog();refreshCompany();renderClients();let draft=readJSON(draftKey,null);if(draft&&Array.isArray(draft.rows)){load(draft);currentId=draft.id||null}else addRow({desc:'',qty:1,unit:'m²',price:0});
+// Recupero automatico della bozza: salva localmente durante la compilazione.
+let draftTimer;function saveDraft(){clearTimeout(draftTimer);draftTimer=setTimeout(()=>{try{storeSet(draftKey,JSON.stringify(data()))}catch{}},450)}
+document.querySelector('#quote').addEventListener('input',saveDraft);document.querySelector('#quote').addEventListener('change',saveDraft);
+$('add').addEventListener('click',saveDraft);$('items').addEventListener('click',saveDraft);
+canvas.addEventListener('pointerup',saveDraft);$('clearSig').addEventListener('click',saveDraft);
+
+</script>
+</body></html>
