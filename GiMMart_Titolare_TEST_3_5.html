@@ -22,10 +22,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 @media(min-width:750px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){main{margin:12px auto}.grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:13px}.tabs button{padding:10px}}
 @media print{.print-only{display:block!important}body{background:white}header,.tabs,.no-print,.notice{display:none!important}main{max-width:none;margin:0;padding:0}main>section:not(#quoteEditor){display:none!important}.panel{border:0;box-shadow:none;padding:0;margin-bottom:12px}.print-only{display:block!important}#quoteEditor .editor-only{display:none!important}#quoteEditor{display:block!important}.itemwrap table{min-width:0}td input{border:0;padding:0;background:transparent}button{display:none}#quoteEditor .total{print-color-adjust:exact;-webkit-print-color-adjust:exact}#quoteEditor .field input,#quoteEditor .field textarea,#quoteEditor .field select{border:0;padding:2px;background:transparent}#quoteEditor .field label{font-size:11px}}
+.brand-artwork{display:block;width:min(100%,340px);height:auto;border-radius:7px}
+@media(max-width:600px){header .brand{flex-wrap:wrap}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">GiMMart</div><div><b>PREVENTIVI EDILI</b><small>Computo metrico · Listino · Archivio lavori</small></div></div></header>
+<header><div class="brand"><img class="brand-artwork" src="gimmart-logo.png" alt="GiMMart" width="2172" height="724"><div><b>PREVENTIVI EDILI</b><small>Computo metrico · Listino · Archivio lavori</small></div></div></header>
 <main>
 <div class="tabs no-print">
 <button onclick="show('home')">Dashboard</button><button class="secondary" onclick="newQuote()">Nuovo preventivo</button><button class="secondary" onclick="show('archive')">Archivio</button><button class="secondary" onclick="show('requests')">Richieste e sopralluoghi <span id="reqBadge">0</span></button><button class="secondary" onclick="show('prices')">Listino prezzi</button><button class="secondary" onclick="show('backup')">Backup e dati</button><button class="secondary" onclick="show('assistant')">Assistente</button>
