@@ -79,7 +79,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 </div><div class="row" style="margin-top:12px"><button onclick="addPrice()">Aggiungi voce</button><button class="secondary" onclick="document.getElementById('csvInput').click()">Importa prezziario CSV</button><input id="csvInput" class="hidden" type="file" accept=".csv,text/csv" onchange="importPrices(event)"></div>
 <div class="itemwrap" style="margin-top:15px"><table><thead><tr><th>Codice</th><th>Descrizione</th><th>U.M.</th><th>Prezzo €</th><th>Fonte</th><th></th></tr></thead><tbody id="priceTable"></tbody></table></div>
 </div></section>
-<section id="assistant" class="hidden"><div class="panel"><h1>Assistente preventivi GiMMart</h1><p class="notice">Assistente locale con suggerimenti preimpostati: non è un servizio di intelligenza artificiale online. I prezzi sono indicativi, non ufficiali.</p><div class="field"><label>Descrivi il lavoro</label><textarea id="assistantText" placeholder="Es. tinteggiatura pareti 85 m², rasatura 30 m²"></textarea></div><div class="row" style="margin-top:12px"><button onclick="assistantSuggest()">Prepara righe del computo</button></div><div id="assistantResult" class="muted" style="margin-top:12px"></div></div></section>
+<section id="assistant" class="hidden"><div class="panel"><h1>Assistente preventivi GiMMart</h1><p class="notice">Assistente locale. Descrivi una lavorazione per riga, indica quantità e unità se le conosci, poi scegli le voci dal tuo listino.</p><div class="field"><label>Descrivi il lavoro</label><textarea id="assistantText" placeholder="Es. tinteggiatura lavabile 85 m²&#10;rasatura 30 m²"></textarea></div><div class="row" style="margin-top:12px"><button onclick="assistantSuggest()">Cerca voci nel listino</button></div><div id="assistantResult" class="muted" style="margin-top:12px"></div></div></section>
 <section id="backup" class="hidden"><div class="panel"><h2>Conferme online gratuite</h2><p class="muted">Incolla qui l’URL dell’app web Google Apps Script terminante in /exec. Le conferme sono salvate nel tuo Google Fogli.</p><div class="field"><label>URL Google Apps Script</label><input id="onlineEndpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec"></div><div class="row" style="margin-top:10px"><button onclick="saveOnlineSettings()">Salva collegamento</button><button class="secondary" onclick="testOnline()">Verifica collegamento</button></div><p id="onlineMessage" class="muted"></p></div><div class="panel"><h1>Dati aziendali per PDF</h1><div class="grid"><div class="field"><label>Ragione sociale</label><input id="companyName" placeholder="GiMMart"></div><div class="field"><label>Partita IVA / CF</label><input id="companyVat"></div><div class="field"><label>Telefono</label><input id="companyPhone"></div><div class="field"><label>Email</label><input id="companyEmail"></div><div class="field full"><label>Indirizzo aziendale</label><input id="companyAddress"></div></div><div class="row" style="margin-top:12px"><button onclick="saveCompany()">Salva dati aziendali</button></div></div><div class="panel"><h1>Backup e dati</h1><p>Salva periodicamente una copia di sicurezza: i dati sono conservati nel browser di questo dispositivo.</p><div class="row"><button onclick="backup()">Scarica backup completo</button><button class="secondary" onclick="document.getElementById('backupInput').click()">Ripristina backup</button><input id="backupInput" class="hidden" type="file" accept=".json,application/json" onchange="restore(event)"></div><hr style="border:0;border-top:1px solid #eee;margin:18px 0"><div class="notice">Nota iPhone: conserva il file HTML nell'app File e riaprilo con Safari. Per non perdere i dati, usa spesso “Scarica backup completo”. La disponibilità della memoria locale può dipendere da come iOS apre il file.</div><p class="muted">Il programma funziona senza Internet dopo aver scaricato il file. Non invia dati a server.</p></div></section>
 
 <section id="requests" class="hidden"><div class="panel no-print"><h2>Sincronizzazione richieste online · TEST 3.5</h2><p class="muted">Accesso ai dati online protetto tramite Supabase Auth; la pagina HTML non è privata. Nessuna richiesta viene ricevuta automaticamente finché non configuri il servizio online e le regole di sicurezza.</p><div class="grid"><div class="field"><label>Email titolare</label><input id="cloudEmail" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="cloudPassword" type="password" autocomplete="current-password"></div></div><div class="row" style="margin-top:12px"><button onclick="cloudLogin()">Accedi</button><button class="secondary" onclick="cloudDiagnostics()">Verifica collegamento</button><button class="secondary" onclick="cloudSync()">Scarica nuove richieste</button><button class="secondary" id="cloudAutoBtn" onclick="toggleCloudAuto()">Attiva controllo ogni 60 s</button><button class="secondary" onclick="cloudLogout()">Esci</button></div><p id="cloudMessage" class="muted" aria-live="polite"></p><p class="notice">Il controllo automatico funziona solo mentre questa pagina è aperta e attiva. Non invia notifiche push. I dati delle richieste importate sono salvati nel browser del dispositivo: non condividere questa pagina con altri utenti.</p></div>
@@ -182,7 +182,75 @@ async function shareWhatsApp(){
  downloadBlob(file);alert('PDF scaricato. Ora apri WhatsApp e allega il PDF manualmente; il testo con il link verrà aperto nella schermata successiva.');
  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
 }
-function assistantSuggest(){let t=document.getElementById('assistantText').value.toLowerCase(),matches=[];let rules=[[/tintegg|pittur|imbianc/, 'GM004'],[/rasatur|stuccatur/,'GM003'],[/controsoffitt/,'GM002'],[/cartongess|parete divisoria/,'GM001']];for(let [re,code] of rules){if(re.test(t)){let p=data.prices.find(x=>x.code===code);if(p){let m=t.match(/(\d+(?:[.,]\d+)?)\s*(?:m²|mq|metri quadri)/i);matches.push({...p,qty:m?Number(m[1].replace(',','.')):1})}}}if(!matches.length){document.getElementById('assistantResult').textContent='Nessuna lavorazione riconosciuta. Prova con tinteggiatura, rasatura, controsoffitto o cartongesso.';return}newQuote();matches.forEach(x=>addLine(x));calc();document.getElementById('qObject').value=t;alert('Righe suggerite inserite: verifica quantità e prezzi prima di salvare.')}
+function assistantWords(value){
+ return (String(value).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').match(/[a-z]+/g)||[])
+  .filter(word=>word.length>2&&!['per','con','una','delle','della','alla','del','dei','dal','metri','metro','quadrati'].includes(word))
+  .map(word=>/^(imbianc|pittur|tintegg)/.test(word)?'tintegg':word.replace(/[aeio]$/,''));
+}
+function assistantUnit(value){
+ return String(value).trim().toLowerCase().replace(/^(m2|mq|metri quadri|metri quadrati)$/,'m²').replace(/^(ml|metri lineari)$/,'m').replace(/^(pz|pezzi)$/,'cad');
+}
+function assistantSuggest(){
+ const task=document.getElementById('assistantText').value.trim();
+ const results=document.getElementById('assistantResult');
+ results.replaceChildren();
+ if(!task){results.textContent='Scrivi le lavorazioni da cercare.';return}
+ const selections=[];
+ for(const part of task.split(/\n|;|,(?=\s*[a-zà-ù])/i).map(x=>x.trim()).filter(Boolean)){
+  const measurement=part.match(/(\d+(?:[.,]\d+)?)\s*(metri quadrati|metri quadri|metri lineari|m²|m2|mq|ml|cad|pezzi|pz|m)(?![a-z])/i);
+  const query=measurement?part.replace(measurement[0],''):part;
+  const code=query.match(/\b[A-Z]{2,}\d+[\w.-]*\b/i)?.[0]?.toLowerCase();
+  const words=[...new Set(assistantWords(query))];
+  const unit=measurement?assistantUnit(measurement[2]):null;
+  const options=data.prices.map(price=>{
+   const description=new Set(assistantWords(price.desc));
+   const category=new Set(assistantWords(price.category||''));
+   const score=words.reduce((sum,word)=>sum+(description.has(word)?4:category.has(word)?1:0),0);
+   return {price,score:code&&String(price.code).toLowerCase()===code?1000:score};
+  }).filter(item=>item.score>0&&(!unit||assistantUnit(item.price.unit)===unit))
+   .sort((a,b)=>b.score-a.score).slice(0,6);
+  const row=document.createElement('div');
+  row.className='field';
+  const label=document.createElement('label');
+  label.textContent=part;
+  row.append(label);
+  if(!options.length){
+   const message=document.createElement('p');
+   message.textContent='Nessuna corrispondenza. Prova con il nome o il codice di una voce.';
+   row.append(message);results.append(row);continue;
+  }
+  const select=document.createElement('select');
+  select.setAttribute('aria-label','Voce per '+part);
+  select.add(new Option('Scegli una voce',''));
+  for(const [index,{price}] of options.entries()){
+   select.add(new Option(price.desc+' · '+money(price.price)+' / '+price.unit,String(index)));
+  }
+  const qty=document.createElement('input');
+  qty.type='number';qty.min='0.01';qty.step='any';qty.placeholder='Quantità';
+  qty.setAttribute('aria-label','Quantità per '+part);
+  if(measurement)qty.value=measurement[1].replace(',','.');
+  row.append(select,qty);results.append(row);
+  selections.push({select,qty,options});
+ }
+ if(!selections.length)return;
+ const button=document.createElement('button');
+ button.textContent='Apri bozza preventivo';
+ button.onclick=()=>{
+  const lines=[];
+  for(const {select,qty,options} of selections){
+   if(select.value==='')continue;
+   if(!Number.isFinite(Number(qty.value))||Number(qty.value)<=0){qty.reportValidity();qty.focus();return}
+   lines.push({...options[Number(select.value)].price,qty:Number(qty.value)});
+  }
+  if(!lines.length){alert('Scegli almeno una voce.');return}
+  if(currentLines.length&&!confirm('Aprire una nuova bozza? Le modifiche non salvate del preventivo aperto verranno scartate.'))return;
+  newQuote();
+  document.getElementById('qObject').value=task;
+  lines.forEach(line=>addLine(line));
+  calc();
+ };
+ results.append(button);
+}
 function seedPrices(){const extra=[
 ['GM005','Preparazione e protezione superfici prima della tinteggiatura','m²',2.5,'Preparazione'],
 ['GM006','Applicazione fissativo acrilico su pareti','m²',2.8,'Imbiancatura'],
@@ -203,7 +271,47 @@ function seedPrices(){const extra=[
 ['GM021','Sopralluogo e rilievo misure','cad',80,'Progettazione'],
 ['GM022','Posa battiscopa esclusa fornitura','ml',9,'Finiture'],
 ['GM023','Smaltimento materiali di risulta (stima)','m³',75,'Smaltimento'],
-['GM024','Pulizia finale del cantiere','m²',3.5,'Finiture']];let changed=false;for(let [code,desc,unit,price,cat] of extra){if(!data.prices.some(p=>p.code===code)){data.prices.push({code,desc,unit,price,category:'Indicativo GiMMart · '+cat});changed=true}}if(changed)persist()}
+['GM024','Pulizia finale del cantiere','m²',3.5,'Finiture'],
+["GM025", "Protezione pavimenti con cartone e nastro", "m²", 2.2, "Preparazione"],
+["GM026", "Protezione arredi con telo", "m²", 2.5, "Preparazione"],
+["GM027", "Rimozione pittura sfogliata", "m²", 5, "Preparazione"],
+["GM028", "Lavaggio e sgrassaggio supporto", "m²", 3.5, "Preparazione"],
+["GM029", "Trattamento antimuffa localizzato", "m²", 7.5, "Preparazione"],
+["GM030", "Stuccatura di piccole imperfezioni", "m²", 4, "Preparazione"],
+["GM031", "Rasatura armata con rete in fibra", "m²", 17, "Preparazione"],
+["GM032", "Rasatura fine su cartongesso", "m²", 7.5, "Preparazione"],
+["GM033", "Tinteggiatura interna superlavabile", "m²", 11, "Imbiancatura"],
+["GM034", "Tinteggiatura interna antimuffa", "m²", 11.5, "Imbiancatura"],
+["GM035", "Tinteggiatura interna idrorepellente", "m²", 13, "Imbiancatura"],
+["GM036", "Tinteggiatura silossanica esterna", "m²", 16, "Imbiancatura"],
+["GM037", "Pittura a calce per interni", "m²", 14, "Imbiancatura"],
+["GM038", "Idropittura colorata a due mani", "m²", 10, "Imbiancatura"],
+["GM039", "Applicazione di primer aggrappante", "m²", 4.5, "Imbiancatura"],
+["GM040", "Smalto murale all’acqua", "m²", 15, "Imbiancatura"],
+["GM041", "Parete in cartongesso idrorepellente", "m²", 48, "Cartongesso"],
+["GM042", "Controparete in cartongesso su orditura", "m²", 39, "Cartongesso"],
+["GM043", "Controparete isolata con lana minerale", "m²", 55, "Cartongesso"],
+["GM044", "Parete divisoria a doppia lastra", "m²", 59, "Cartongesso"],
+["GM045", "Controsoffitto in cartongesso idrorepellente", "m²", 47, "Cartongesso"],
+["GM046", "Controsoffitto acustico in lastre forate", "m²", 69, "Cartongesso"],
+["GM047", "Velette in cartongesso per LED", "m", 34, "Cartongesso"],
+["GM048", "Botola di ispezione per controsoffitto", "cad", 90, "Cartongesso"],
+["GM049", "Riparazione foro in lastra di cartongesso", "cad", 60, "Cartongesso"],
+["GM050", "Stuccatura giunti cartongesso con nastro", "m", 4, "Cartongesso"],
+["GM051", "Posa carta da parati TNT esclusa fornitura", "m²", 20, "Carta da parati"],
+["GM052", "Posa carta da parati vinilica esclusa fornitura", "m²", 24, "Carta da parati"],
+["GM053", "Posa fotomurale con allineamento soggetto", "m²", 29, "Carta da parati"],
+["GM054", "Primer per posa carta da parati", "m²", 4, "Carta da parati"],
+["GM055", "Rimozione colla residua da parati", "m²", 5, "Carta da parati"],
+["GM056", "Finitura decorativa effetto cemento", "m²", 36, "Finiture"],
+["GM057", "Finitura decorativa effetto sabbiato", "m²", 28, "Finiture"],
+["GM058", "Finitura decorativa velatura", "m²", 24, "Finiture"],
+["GM059", "Finitura decorativa stucco veneziano", "m²", 62, "Finiture"],
+["GM060", "Posa profilo paraspigolo", "m", 6, "Finiture"],
+["GM061", "Sigillatura acrilica perimetrale", "m", 4, "Finiture"],
+["GM062", "Verniciatura battiscopa in legno", "m", 8, "Finiture"],
+["GM063", "Verniciatura porta interna", "cad", 120, "Finiture"],
+["GM064", "Verniciatura termosifone", "cad", 75, "Finiture"]];let changed=false;for(let [code,desc,unit,price,cat] of extra){if(!data.prices.some(p=>p.code===code)){data.prices.push({code,desc,unit,price,category:'Indicativo GiMMart · '+cat});changed=true}}if(changed)persist()}
 function backup(){download('gimmart-backup.json',JSON.stringify({...data,company:readCompany(),onlineEndpoint:onlineEndpoint(),requests:requests},null,2),'application/json')}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.quotes)||!Array.isArray(d.prices))throw 0;data=d;if(Array.isArray(d.requests)){requests=d.requests;persistRequests()}persist();if(d.company){localStorage.setItem('gimmart_company_v1',JSON.stringify(d.company));loadCompany()}if(d.onlineEndpoint){localStorage.setItem('gimmart_online_endpoint',d.onlineEndpoint);document.getElementById('onlineEndpoint').value=d.onlineEndpoint}alert('Backup ripristinato.');show('home')}catch(x){alert('File di backup non valido.')}e.target.value=''};r.readAsText(f)}
 function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
