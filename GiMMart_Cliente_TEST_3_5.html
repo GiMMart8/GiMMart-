@@ -1,0 +1,69 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171717"><title>GiMMart 3.5 · Richiesta cliente</title><style>
+:root{--yellow:#f5c400;--dark:#171717;--ink:#242424;--muted:#6b7280;--line:#e5e7eb;--bg:#f4f4f2}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--dark);color:white;padding:18px max(16px,calc((100% - 1100px)/2));border-bottom:5px solid var(--yellow)}
+.brand{display:flex;align-items:center;gap:12px}.logo{background:var(--yellow);color:#171717;font-weight:900;font-size:21px;padding:9px 12px;border-radius:7px;letter-spacing:-1px}.brand small{display:block;color:#ddd;margin-top:3px}
+main{max-width:1100px;margin:20px auto;padding:0 14px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px}.tabs button{white-space:nowrap}
+button,.btn{border:0;border-radius:9px;padding:11px 14px;font-weight:700;background:var(--yellow);color:#171717;cursor:pointer}
+button.secondary{background:#e8e8e5;color:#222}button.dark{background:#222;color:white}button.danger{background:#fee2e2;color:#991b1b}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:15px;box-shadow:0 2px 8px #00000008}
+h1{font-size:23px;margin:0 0 14px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:13px;font-weight:700}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:8px;font:inherit;background:white}.field textarea{min-height:70px}
+.full{grid-column:1/-1}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:10px}.total{background:#222;color:white;border-radius:12px;padding:15px}.total strong{font-size:26px;color:var(--yellow)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line)}th{font-size:12px;color:#555}td input{width:100%;min-width:65px;padding:7px;border:1px solid #ddd;border-radius:6px}
+.itemwrap{overflow-x:auto}.itemwrap table{min-width:650px}.hidden{display:none!important}.quote-card{padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}.badge{background:#fff4bf;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}
+.notice{background:#fff8d8;border-left:4px solid var(--yellow);padding:11px;border-radius:7px;font-size:13px;line-height:1.45}
+@media(min-width:750px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){main{margin:12px auto}.grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:13px}.tabs button{padding:10px}}
+@media print{.print-only{display:block!important}body{background:white}header,.tabs,.no-print,.notice{display:none!important}main{max-width:none;margin:0;padding:0}main>section:not(#quoteEditor){display:none!important}.panel{border:0;box-shadow:none;padding:0;margin-bottom:12px}.print-only{display:block!important}#quoteEditor .editor-only{display:none!important}#quoteEditor{display:block!important}.itemwrap table{min-width:0}td input{border:0;padding:0;background:transparent}button{display:none}#quoteEditor .total{print-color-adjust:exact;-webkit-print-color-adjust:exact}#quoteEditor .field input,#quoteEditor .field textarea,#quoteEditor .field select{border:0;padding:2px;background:transparent}#quoteEditor .field label{font-size:11px}}
+</style></head><body><header><div class="brand"><div class="logo">GiMMart</div><div><b>RICHIESTE CLIENTI</b><small>La tua idea, il nostro progetto</small></div></div></header><main><section id="clientRequest">
+<div class="panel"><h1>Area cliente · richiesta lavori</h1><p class="notice">Richiesta da inviare al titolare GiMMart. Puoi inviare la richiesta online se il servizio è configurato; altrimenti usa WhatsApp o scarica il file. Non inserire informazioni sensibili non necessarie.</p>
+<div class="grid">
+<div class="field"><label>Tipo richiesta</label><select id="crType"><option value="sopralluogo">Richiesta sopralluogo</option><option value="modifica">Modifica preventivo</option><option value="preventivo">Nuovo preventivo</option></select></div>
+<div class="field"><label>Riferimento preventivo</label><input id="crQuote" placeholder="Es. SIM-001"></div>
+<div class="field"><label>Nome e cognome *</label><input id="crClient" autocomplete="name"></div>
+<div class="field"><label>Telefono *</label><input id="crPhone" type="tel" autocomplete="tel"></div>
+<div class="field full"><label>Indirizzo cantiere *</label><input id="crAddress" autocomplete="street-address"></div>
+<div class="field"><label>Giorno preferito</label><input id="crDate" type="date"></div>
+<div class="field"><label>Fascia oraria</label><select id="crTime"><option>Da concordare</option><option>Mattina</option><option>Pomeriggio</option></select></div>
+<div class="field full"><label>Descrizione lavori o modifica *</label><textarea id="crDetails" placeholder="Descrivi lavori, misure indicative e modifiche richieste"></textarea></div>
+</div>
+<div class="notice" style="margin-top:12px"><b>Prezzi indicativi.</b> Le eventuali stime sono approssimative. Il preventivo definitivo richiede sopralluogo, verifica delle misure e approvazione del titolare GiMMart. La data richiesta non costituisce appuntamento confermato.</div>
+<p class="muted">Prima di inviare dati personali online è necessaria un’informativa privacy pubblicata dal titolare. Questa versione è solo per test con dati fittizi. Non pubblicare finché non sono configurati privacy, protezione antispam e database.</p><div class="field" style="margin-top:12px"><label><input id="crConsent" type="checkbox" style="width:auto"> Ho letto l'avviso e autorizzo l'uso dei recapiti per gestire questa richiesta.</label></div>
+<div class="row" style="margin-top:12px"><button id="onlineSendBtn" onclick="submitOnlineRequest()">Invia richiesta online</button><button class="secondary" onclick="exportClientRequest()">Scarica richiesta da inviare</button><button class="secondary" onclick="clientWhatsApp()">Prepara WhatsApp</button><button class="secondary" onclick="clientPreview()">Anteprima</button></div><div id="crMessage" class="muted" style="margin-top:12px"></div>
+</div></section><div class="panel"><p class="muted">Il titolare dovrà verificare la richiesta e confermare eventuali appuntamenti e prezzi. Se il servizio online è configurato, il pulsante Invia trasmette la richiesta al titolare. In caso contrario restano disponibili WhatsApp e il file da inviare manualmente.</p></div></main><script src="gimmart-config.js"></script><script>
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function requestMessage(r){return 'GiMMart - '+r.type+'\nRiferimento: '+(r.quote||r.id)+'\nCliente: '+r.client+'\nTelefono: '+r.phone+'\nIndirizzo: '+r.address+'\nData preferita: '+(r.date||'Da concordare')+' - '+r.time+'\nLavori: '+r.details+'\nLa visita e i prezzi richiedono conferma del titolare GiMMart.'}
+let pendingRequest=null;let sendingRequest=false;
+function requestFingerprint(){return ["crType","crQuote","crClient","crPhone","crAddress","crDate","crTime","crDetails"].map(k=>document.getElementById(k).value.trim()).join("\u001f")}
+function clientPayload(){const get=id=>document.getElementById(id).value.trim();if(!get('crClient')||!get('crPhone')||!get('crAddress')||!get('crDetails'))throw Error('Compila nome, telefono, indirizzo e descrizione.');if(!document.getElementById('crConsent').checked)throw Error('Conferma la presa visione dell’avviso.');const max={crQuote:150,crClient:200,crPhone:100,crAddress:500,crTime:50,crDetails:5000};for(const [k,n] of Object.entries(max)){if(get(k).length>n)throw Error('Campo troppo lungo: '+k+' (massimo '+n+' caratteri).')}if(get('crType')==='modifica'&&!get('crQuote'))throw Error('Per una modifica indica il numero del preventivo.');const fingerprint=requestFingerprint();if(!pendingRequest||pendingRequest.fingerprint!==fingerprint){const id='C-'+Date.now().toString(36)+'-'+(globalThis.crypto&&crypto.randomUUID?crypto.randomUUID().slice(0,8):Math.random().toString(36).slice(2,10));pendingRequest={fingerprint,id,created:new Date().toISOString(),sent:false}}return {format:'gimmart-client-request',version:1,id:pendingRequest.id,created:pendingRequest.created,type:get('crType'),quote:get('crQuote'),client:get('crClient'),phone:get('crPhone'),address:get('crAddress'),date:get('crDate'),time:get('crTime'),details:get('crDetails'),status:'Da valutare'}}
+function clientPreview(){try{const r=clientPayload();document.getElementById('crMessage').textContent=requestMessage(r)}catch(e){alert(e.message)}}
+function exportClientRequest(){try{const r=clientPayload();download('gimmart-richiesta-'+r.id+'.json',JSON.stringify(r,null,2),'application/json');document.getElementById('crMessage').textContent='File scaricato. Invia il file al titolare: la richiesta non è ancora stata ricevuta.'}catch(e){alert(e.message)}}
+function clientWhatsApp(){try{const r=clientPayload();window.open('https://wa.me/?text='+encodeURIComponent(requestMessage(r)+'\n\nRichiesta da verificare: non è stata ancora confermata.'),'_blank');document.getElementById('crMessage').textContent='Messaggio preparato. Devi scegliere il destinatario e inviare manualmente.'}catch(e){alert(e.message)}}
+
+async function submitOnlineRequest(){
+ const message=document.getElementById('crMessage'),btn=document.getElementById('onlineSendBtn');
+ if(sendingRequest)return;
+ try{
+  const c=window.gimmartCloudSettings();
+  const r=clientPayload();
+  if(pendingRequest.sent){message.textContent='Questa richiesta risulta già inviata. Riferimento '+r.id;return}
+  const descrizione=JSON.stringify({
+   formato:'gimmart-1', riferimento:r.id, tipo:r.type, preventivo:r.quote,
+   indirizzo:r.address, data:r.date, fascia:r.time, dettagli:r.details
+  });
+  if([...r.client].length>120||[...r.phone].length<3||[...descrizione].length>4000){
+   throw Error('Usa un nome di massimo 120 caratteri, un telefono di almeno 3 e accorcia la descrizione o le note.');
+  }
+  sendingRequest=true;btn.disabled=true;message.textContent='Invio in corso…';
+  const response=await fetch(c.url+'/rest/v1/gimmart_richieste',{
+   method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},
+   body:JSON.stringify({nome:r.client,recapito:r.phone,descrizione})
+  });
+  if(!response.ok)throw Error('Invio non riuscito (HTTP '+response.status+').');
+  pendingRequest.sent=true;
+  message.textContent='Richiesta trasmessa! Conserva il riferimento '+r.id+'. Il sopralluogo non è ancora confermato.';
+ }catch(e){message.textContent='Invio NON confermato: '+e.message+' Se la connessione si è interrotta, verifica con GiMMart prima di riprovare.'}
+ finally{sendingRequest=false;btn.disabled=false}
+}
+</script></body></html>
