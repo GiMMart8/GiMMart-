@@ -37,13 +37,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 @media(min-width:750px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){main{margin:12px auto}.grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:13px}.tabs button{padding:10px}}
 @media print{.print-only{display:block!important}body{background:white}header,.tabs,.no-print,.notice{display:none!important}main{max-width:none;margin:0;padding:0}main>section:not(#quoteEditor){display:none!important}.panel{border:0;box-shadow:none;padding:0;margin-bottom:12px}.print-only{display:block!important}#quoteEditor .editor-only{display:none!important}#quoteEditor{display:block!important}.itemwrap table{min-width:0}td input{border:0;padding:0;background:transparent}button{display:none}#quoteEditor .total{print-color-adjust:exact;-webkit-print-color-adjust:exact}#quoteEditor .field input,#quoteEditor .field textarea,#quoteEditor .field select{border:0;padding:2px;background:transparent}#quoteEditor .field label{font-size:11px}}
+.work-pictures{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.work-pictures figure{margin:0}.work-pictures img{width:100%;height:auto;border-radius:7px}#workCards article>p{white-space:pre-wrap}
 </style>
 </head>
 <body>
 <header><div class="brand"><img class="brand-artwork" src="gimmart-logo.png" alt="GiMMart" width="2172" height="724"><div class="brand-caption"><b>PREVENTIVI EDILI</b><small>Computo metrico · Listino · Archivio lavori</small></div></div></header>
 <main>
 <div class="tabs no-print">
-<button onclick="show('home')">Dashboard</button><button class="secondary" onclick="newQuote()">Nuovo preventivo</button><button class="secondary" onclick="show('archive')">Archivio</button><button class="secondary" onclick="show('requests')">Richieste e sopralluoghi <span id="reqBadge">0</span></button><button class="secondary" onclick="show('prices')">Listino prezzi</button><button class="secondary" onclick="show('backup')">Backup e dati</button><button class="secondary" onclick="show('assistant')">Assistente</button>
+<button onclick="show('home')">Dashboard</button><button class="secondary" onclick="newQuote()">Nuovo preventivo</button><button class="secondary" onclick="show('archive')">Archivio</button><button class="secondary" onclick="show('requests')">Richieste e sopralluoghi <span id="reqBadge">0</span></button><button class="secondary" onclick="show('prices')">Listino prezzi</button><button class="secondary" onclick="show('backup')">Backup e dati</button><button class="secondary" onclick="show('assistant')">Assistente</button><button class="secondary" onclick="show('showcase')">Vetrina e social</button>
 </div>
 <section id="home">
 <div class="panel"><div class="between"><div><h1>Benvenuto in GiMMart</h1><div class="muted">Gestisci preventivi e computi metrici anche senza connessione Internet.</div></div><span class="badge">OFFLINE</span></div></div>
@@ -95,6 +96,21 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <div class="itemwrap" style="margin-top:15px"><table><thead><tr><th>Codice</th><th>Descrizione</th><th>U.M.</th><th>Prezzo €</th><th>Fonte</th><th></th></tr></thead><tbody id="priceTable"></tbody></table></div>
 </div></section>
 <section id="assistant" class="hidden"><div class="panel"><h1>Assistente preventivi GiMMart</h1><p class="notice">Assistente locale. Descrivi una lavorazione per riga, indica quantità e unità se le conosci, poi scegli le voci dal tuo listino.</p><div class="field"><label>Descrivi il lavoro</label><textarea id="assistantText" placeholder="Es. tinteggiatura lavabile 85 m²&#10;rasatura 30 m²"></textarea></div><div class="row" style="margin-top:12px"><button onclick="assistantSuggest()">Cerca voci nel listino</button></div><div id="assistantResult" class="muted" style="margin-top:12px"></div></div></section>
+<section id="showcase" class="hidden no-print">
+<div class="panel">
+<h1>Vetrina e social</h1>
+<form id="workForm" class="grid">
+<div class="field full"><label for="workTitle">Titolo del lavoro</label><input id="workTitle" required maxlength="100"></div>
+<div class="field full"><label for="workDescription">Descrizione pubblica</label><textarea id="workDescription" required maxlength="800" placeholder="Descrivi l’intervento senza inserire nomi o indirizzi."></textarea></div>
+<div class="field"><label for="workBefore">Foto prima</label><input id="workBefore" type="file" accept="image/*"></div>
+<div class="field"><label for="workAfter">Foto dopo</label><input id="workAfter" type="file" accept="image/*"></div>
+<div class="field full"><label for="workContact">Link pubblico di contatto (facoltativo)</label><input id="workContact" type="url" placeholder="https://wa.me/…"></div>
+<div class="row full"><button type="submit">Salva scheda</button><button type="button" class="secondary" id="workCancel" hidden>Annulla modifica</button></div>
+</form>
+<p id="workStatus" class="muted" role="status"></p>
+</div>
+<div class="panel"><div class="row"><button type="button" onclick="openShowcase(false)">Anteprima vetrina</button><button type="button" class="secondary" onclick="openShowcase(true)">Scarica vetrina HTML</button></div><div id="workCards"></div></div>
+</section>
 <section id="backup" class="hidden"><div class="panel"><h2>Conferme online gratuite</h2><p class="muted">Incolla qui l’URL dell’app web Google Apps Script terminante in /exec. Le conferme sono salvate nel tuo Google Fogli.</p><div class="field"><label>URL Google Apps Script</label><input id="onlineEndpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec"></div><div class="row" style="margin-top:10px"><button onclick="saveOnlineSettings()">Salva collegamento</button><button class="secondary" onclick="testOnline()">Verifica collegamento</button></div><p id="onlineMessage" class="muted"></p></div><div class="panel"><h1>Dati aziendali per PDF</h1><div class="grid"><div class="field"><label>Ragione sociale</label><input id="companyName" placeholder="GiMMart"></div><div class="field"><label>Partita IVA / CF</label><input id="companyVat"></div><div class="field"><label>Telefono</label><input id="companyPhone"></div><div class="field"><label>Email</label><input id="companyEmail"></div><div class="field full"><label>Indirizzo aziendale</label><input id="companyAddress"></div></div><div class="row" style="margin-top:12px"><button onclick="saveCompany()">Salva dati aziendali</button></div></div><div class="panel"><h1>Backup e dati</h1><p>Salva periodicamente una copia di sicurezza: i dati sono conservati nel browser di questo dispositivo.</p><div class="row"><button onclick="backup()">Scarica backup completo</button><button class="secondary" onclick="document.getElementById('backupInput').click()">Ripristina backup</button><input id="backupInput" class="hidden" type="file" accept=".json,application/json" onchange="restore(event)"></div><hr style="border:0;border-top:1px solid #eee;margin:18px 0"><div class="notice">Nota iPhone: conserva il file HTML nell'app File e riaprilo con Safari. Per non perdere i dati, usa spesso “Scarica backup completo”. La disponibilità della memoria locale può dipendere da come iOS apre il file.</div><p class="muted">Il programma funziona senza Internet dopo aver scaricato il file. Non invia dati a server.</p></div></section>
 
 <section id="requests" class="hidden"><div class="panel no-print"><h2>Sincronizzazione richieste online · TEST 3.5</h2><p class="muted">Accesso ai dati online protetto tramite Supabase Auth; la pagina HTML non è privata. Nessuna richiesta viene ricevuta automaticamente finché non configuri il servizio online e le regole di sicurezza.</p><div class="grid"><div class="field"><label>Email titolare</label><input id="cloudEmail" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="cloudPassword" type="password" autocomplete="current-password"></div></div><div class="row" style="margin-top:12px"><button onclick="cloudLogin()">Accedi</button><button class="secondary" onclick="cloudDiagnostics()">Verifica collegamento</button><button class="secondary" onclick="cloudSync()">Scarica nuove richieste</button><button class="secondary" id="cloudAutoBtn" onclick="toggleCloudAuto()">Attiva controllo ogni 60 s</button><button class="secondary" onclick="cloudLogout()">Esci</button></div><p id="cloudMessage" class="muted" aria-live="polite"></p><p class="notice">Il controllo automatico funziona solo mentre questa pagina è aperta e attiva. Non invia notifiche push. I dati delle richieste importate sono salvati nel browser del dispositivo: non condividere questa pagina con altri utenti.</p></div>
@@ -142,7 +158,7 @@ let currentId=null, currentLines=[];
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.quotes)&&Array.isArray(d.prices))data=d}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Memoria del browser non disponibile: scarica subito un backup.')}updateDashboard()}
 function money(n){return '€ '+(Number(n)||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})}
-function show(id){['home','quoteEditor','archive','prices','backup','assistant','requests'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='archive')renderQuotes();if(id==='prices')renderPrices();if(id==='home')updateDashboard();if(id==='requests')renderRequests()}
+function show(id){['home','quoteEditor','archive','prices','backup','assistant','requests','showcase'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='archive')renderQuotes();if(id==='prices')renderPrices();if(id==='home')updateDashboard();if(id==='requests')renderRequests();if(id==='showcase')renderShowcase()}
 function updateDashboard(){document.getElementById('countRequests').textContent=requests.filter(r=>!['Completata','Rifiutata'].includes(r.status)).length;document.getElementById('reqBadge').textContent=requests.filter(r=>!['Completata','Rifiutata'].includes(r.status)).length;document.getElementById('countQuotes').textContent=data.quotes.length;document.getElementById('countPrices').textContent=data.prices.length;document.getElementById('sumQuotes').textContent=money(data.quotes.reduce((s,q)=>s+q.total,0))}
 function newQuote(){currentId=null;currentLines=[];document.getElementById('quoteTitle').textContent='Nuovo preventivo';document.getElementById('qNumber').value='GM-'+new Date().getFullYear()+'-'+String(data.quotes.length+1).padStart(3,'0');document.getElementById('qDate').value=new Date().toISOString().slice(0,10);['qClient','qPhone','qAddress','qObject','qNotes'].forEach(x=>document.getElementById(x).value='');document.getElementById('qDiscount').value=0;document.getElementById('qVat').value=10;renderLines();searchPrices();calc();show('quoteEditor')}
 function addLine(v={}){currentLines.push({desc:v.desc||'',unit:v.unit||'m²',qty:v.qty===undefined?1:Number(v.qty)||0,price:Number(v.price)||0});renderLines();calc()}
@@ -445,6 +461,134 @@ function clientPreview(){try{const r=clientPayload();document.getElementById('cr
 function exportClientRequest(){try{const r=clientPayload();download('gimmart-richiesta-'+r.id+'.json',JSON.stringify(r,null,2),'application/json');document.getElementById('crMessage').textContent='File scaricato. Invia il file al titolare: la richiesta non è ancora stata ricevuta.'}catch(e){alert(e.message)}}
 function clientWhatsApp(){try{const r=clientPayload();window.open('https://wa.me/?text='+encodeURIComponent(requestMessage(r)+'\n\nRichiesta da verificare: non è stata ancora confermata.'),'_blank');document.getElementById('crMessage').textContent='Messaggio preparato. Devi scegliere il destinatario e inviare manualmente.'}catch(e){alert(e.message)}}
 function importClientRequest(e){const file=e.target.files&&e.target.files[0];if(!file)return;if(file.size>100000){alert('File troppo grande.');e.target.value='';return}const reader=new FileReader();reader.onload=()=>{try{const r=JSON.parse(reader.result);if(r.format!=='gimmart-client-request'||r.version!==1)throw Error('Formato richiesta non riconosciuto.');const fields=['id','created','type','client','phone','address','details'];if(fields.some(k=>typeof r[k]!=='string'||!r[k].trim()||r[k].length>5000))throw Error('Dati obbligatori mancanti o non validi.');if(!['sopralluogo','modifica','preventivo'].includes(r.type))throw Error('Tipo richiesta non valido.');if(requests.some(x=>x.id===r.id)){alert('Richiesta già presente in archivio: nessun duplicato creato.');return}const clean={id:r.id.slice(0,100),created:r.created.slice(0,40),updated:new Date().toISOString(),type:r.type,quote:String(r.quote||'').slice(0,150),client:r.client.slice(0,200),phone:r.phone.slice(0,100),address:r.address.slice(0,500),date:String(r.date||'').slice(0,40),time:String(r.time||'Da concordare').slice(0,50),details:r.details.slice(0,5000),status:'Da valutare',history:[]};requests.push(clean);persistRequests();renderRequests();alert('Richiesta importata nel Centro richieste. Verifica i dati con il cliente.')}catch(err){alert('Impossibile importare: '+err.message)}finally{e.target.value=''}};reader.readAsText(file)}
+
+
+let editingWorkId=null;
+const workForm=document.getElementById('workForm');
+const workStatus=document.getElementById('workStatus');
+const workField=id=>document.getElementById(id);
+function showcaseWorks(){return Array.isArray(data.showcaseWorks)?data.showcaseWorks:[]}
+function showcaseLink(value){
+ if(!value)return '';
+ try{const url=new URL(value);if(url.protocol==='https:'&&!url.username&&!url.password)return url.href}catch(e){}
+ return '';
+}
+async function showcasePhoto(file){
+ if(!file)return '';
+ if(file.size>20*1024*1024)throw Error('Scegli una foto di massimo 20 MB.');
+ const url=URL.createObjectURL(file);
+ try{
+  const photo=new Image();
+  photo.src=url;
+  await photo.decode();
+  const scale=Math.min(1,1024/Math.max(photo.width,photo.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(photo.width*scale));
+  canvas.height=Math.max(1,Math.round(photo.height*scale));
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(photo,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/jpeg',0.74);
+ }finally{URL.revokeObjectURL(url)}
+}
+function showcasePictures(work){
+ return [['Prima',work.before],['Dopo',work.after]].filter(([,src])=>typeof src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(src)).map(([label,src])=>'<figure><img src="'+esc(src)+'" alt="'+label+'"><figcaption>'+label+'</figcaption></figure>').join('');
+}
+function showcaseCard(work){
+ const link=showcaseLink(work.contact);
+ return '<h2>'+esc(work.title)+'</h2><p>'+esc(work.description)+'</p><div class="work-pictures">'+showcasePictures(work)+'</div>'+(link?'<p><a href="'+esc(link)+'" rel="noopener noreferrer">Contatta GiMMart</a></p>':'');
+}
+function resetWorkForm(){
+ editingWorkId=null;
+ workForm.reset();
+ workField('workCancel').hidden=true;
+}
+workField('workCancel').onclick=resetWorkForm;
+function storeShowcase(works){
+ const next={...data,showcaseWorks:works};
+ localStorage.setItem(KEY,JSON.stringify(next));
+ data=next;
+ renderShowcase();
+}
+workForm.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const button=workForm.querySelector('[type=submit]');
+ button.disabled=true;
+ try{
+  const title=workField('workTitle').value.trim(),description=workField('workDescription').value.trim();
+  const rawContact=workField('workContact').value.trim(),contact=showcaseLink(rawContact);
+  if(!title||!description)throw Error('Inserisci titolo e descrizione.');
+  if(rawContact&&!contact)throw Error('Usa un link pubblico che inizi con https://.');
+  const previous=showcaseWorks().find(work=>work.id===editingWorkId);
+  const [before,after]=await Promise.all(['workBefore','workAfter'].map(id=>showcasePhoto(workField(id).files[0])));
+  const work={id:previous?.id||crypto.randomUUID(),title,description,contact,before:before||previous?.before||'',after:after||previous?.after||''};
+  storeShowcase(previous?showcaseWorks().map(item=>item.id===work.id?work:item):[work,...showcaseWorks()]);
+  resetWorkForm();
+  workStatus.textContent='Scheda salvata.';
+ }catch(e){workStatus.textContent=e.name==='QuotaExceededError'?'Memoria del browser piena. La scheda non è stata salvata.':e.message}
+ finally{button.disabled=false}
+});
+function renderShowcase(){
+ const list=workField('workCards');
+ list.replaceChildren();
+ const works=showcaseWorks();
+ if(!works.length){list.textContent='Salva una scheda per preparare la vetrina.';return}
+ for(const work of works){
+  const card=document.createElement('article');
+  card.className='quote-card';
+  card.innerHTML=showcaseCard(work);
+  const post=document.createElement('textarea');
+  post.rows=5;
+  post.style.width='100%';
+  post.setAttribute('aria-label','Testo del post per '+work.title);
+  post.value=[work.title,work.description,work.contact?'Contatta GiMMart: '+showcaseLink(work.contact):'Contatta GiMMart per informazioni.'].join('\n\n');
+  const actions=document.createElement('div');
+  actions.className='row';
+  const copy=document.createElement('button');
+  copy.type='button';
+  copy.className='secondary';
+  copy.textContent='Copia testo del post';
+  copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(post.value);workStatus.textContent='Testo copiato.'}
+   catch(e){post.focus();post.select();workStatus.textContent='Testo selezionato: scegli Copia.'}
+  };
+  const edit=document.createElement('button');
+  edit.type='button';
+  edit.className='secondary';
+  edit.textContent='Modifica';
+  edit.onclick=()=>{
+   resetWorkForm();
+   editingWorkId=work.id;
+   workField('workTitle').value=work.title;
+   workField('workDescription').value=work.description;
+   workField('workContact').value=showcaseLink(work.contact);
+   workField('workCancel').hidden=false;
+   workField('workTitle').focus();
+  };
+  const remove=document.createElement('button');
+  remove.type='button';
+  remove.className='danger';
+  remove.textContent='Elimina';
+  remove.onclick=()=>{
+   if(!confirm('Eliminare questa scheda dalla vetrina?'))return;
+   try{storeShowcase(showcaseWorks().filter(item=>item.id!==work.id));if(editingWorkId===work.id)resetWorkForm()}
+   catch(e){workStatus.textContent='Modifica non salvata.'}
+  };
+  actions.append(copy,edit,remove);
+  card.append(post,actions);
+  list.append(card);
+ }
+}
+function openShowcase(save){
+ const works=showcaseWorks();
+ if(!works.length){workStatus.textContent='Aggiungi almeno un lavoro alla vetrina.';return}
+ const markup='<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GiMMart · Lavori realizzati</title><style>body{font:17px system-ui;background:#f4f4f2;color:#171717;margin:0}header{background:#f5c400;padding:24px}main{max-width:850px;margin:auto;padding:16px}article{background:#fff;border-radius:12px;margin-bottom:16px;padding:18px}p{white-space:pre-wrap}.work-pictures{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}figure{margin:0}img{width:100%;height:auto;border-radius:7px}a{color:#142638;font-weight:700}</style><header><strong>GiMMart</strong></header><main><h1>Lavori realizzati</h1>'+works.map(work=>'<article>'+showcaseCard(work)+'</article>').join('')+'</main></html>';
+ if(save){download('vetrina-gimmart.html',markup,'text/html;charset=utf-8');return}
+ const url=URL.createObjectURL(new Blob([markup],{type:'text/html;charset=utf-8'}));
+ window.open(url,'_blank','noopener');
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
 
 load();seedPrices();loadCompany();document.getElementById('onlineEndpoint').value=onlineEndpoint();updateDashboard();show('home');
 
