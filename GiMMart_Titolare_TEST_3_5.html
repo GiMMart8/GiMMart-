@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <header><div class="brand"><img class="brand-artwork" src="gimmart-logo.png" alt="GiMMart" width="2172" height="724"><div class="brand-caption"><b>PREVENTIVI EDILI</b><small>Computo metrico · Listino · Archivio lavori</small></div></div></header>
 <main>
 <div class="tabs no-print">
-<button onclick="show('home')">Dashboard</button><button class="secondary" onclick="newQuote()">Nuovo preventivo</button><button class="secondary" onclick="show('archive')">Archivio</button><button class="secondary" onclick="show('requests')">Richieste e sopralluoghi <span id="reqBadge">0</span></button><button class="secondary" onclick="show('prices')">Listino prezzi</button><button class="secondary" onclick="show('backup')">Backup e dati</button><button class="secondary" onclick="show('assistant')">Assistente</button><button class="secondary" onclick="show('showcase')">Vetrina e social</button>
+<button onclick="show('home')">Dashboard</button><button class="secondary" onclick="show('invoices')">Fatture lavori</button><button class="secondary" onclick="newQuote()">Nuovo preventivo</button><button class="secondary" onclick="show('archive')">Archivio</button><button class="secondary" onclick="show('requests')">Richieste e sopralluoghi <span id="reqBadge">0</span></button><button class="secondary" onclick="show('prices')">Listino prezzi</button><button class="secondary" onclick="show('backup')">Backup e dati</button><button class="secondary" onclick="show('assistant')">Assistente</button><button class="secondary" onclick="show('showcase')">Vetrina e social</button>
 </div>
 <section id="home">
 <div class="panel"><div class="between"><div><h1>Benvenuto in GiMMart</h1><div class="muted">Gestisci preventivi e computi metrici anche senza connessione Internet.</div></div><span class="badge">OFFLINE</span></div></div>
@@ -96,6 +96,26 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <div class="itemwrap" style="margin-top:15px"><table><thead><tr><th>Codice</th><th>Descrizione</th><th>U.M.</th><th>Prezzo €</th><th>Fonte</th><th></th></tr></thead><tbody id="priceTable"></tbody></table></div>
 </div></section>
 <section id="assistant" class="hidden"><div class="panel"><h1>Assistente preventivi GiMMart</h1><p class="notice">Assistente locale. Descrivi una lavorazione per riga, indica quantità e unità se le conosci, poi scegli le voci dal tuo listino.</p><div class="field"><label>Descrivi il lavoro</label><textarea id="assistantText" placeholder="Es. tinteggiatura lavabile 85 m²&#10;rasatura 30 m²"></textarea></div><div class="row" style="margin-top:12px"><button onclick="assistantSuggest()">Cerca voci nel listino</button></div><div id="assistantResult" class="muted" style="margin-top:12px"></div></div></section>
+<section id="invoices" class="hidden">
+<div class="panel">
+<h1>Fatture lavori</h1>
+<div class="field"><label for="invJob">Lavoro</label><select id="invJob"></select></div>
+<form id="invNewJob" class="row"><input id="invJobName" aria-label="Nome del nuovo lavoro" placeholder="Nome del nuovo lavoro" required maxlength="160"><button>Aggiungi lavoro</button></form>
+<p>Totale spese <strong id="invTotal">€ 0,00</strong></p>
+<div id="invList"></div>
+</div>
+<div class="panel">
+<h2>Aggiungi fattura</h2>
+<form id="invForm" class="grid">
+<div class="field full"><label for="invPhoto">Scatta o scegli una foto</label><input id="invPhoto" type="file" accept="image/*"><button type="button" id="invRead">Leggi foto con l’assistente</button></div>
+<div class="field"><label for="invSupplier">Fornitore</label><input id="invSupplier"></div>
+<div class="field"><label for="invNumber">Numero fattura</label><input id="invNumber"></div>
+<div class="field"><label for="invDate">Data</label><input id="invDate" type="date"></div>
+<div class="field"><label for="invAmount">Totale fattura (€)</label><input id="invAmount" inputmode="decimal" required placeholder="0,00"></div>
+<div class="full"><button id="invSave">Conferma e salva</button><p id="invStatus" role="status" aria-live="polite"></p></div>
+</form>
+<p class="muted">La lettura automatica avviene sul dispositivo. Foto e fatture restano in questo browser. Il backup dei preventivi non le include.</p>
+</div></section>
 <section id="showcase" class="hidden no-print">
 <div class="panel">
 <h1>Vetrina e social</h1>
@@ -158,7 +178,7 @@ let currentId=null, currentLines=[];
 function load(){try{let d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.quotes)&&Array.isArray(d.prices))data=d}catch(e){}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Memoria del browser non disponibile: scarica subito un backup.')}updateDashboard()}
 function money(n){return '€ '+(Number(n)||0).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})}
-function show(id){['home','quoteEditor','archive','prices','backup','assistant','requests','showcase'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='archive')renderQuotes();if(id==='prices')renderPrices();if(id==='home')updateDashboard();if(id==='requests')renderRequests();if(id==='showcase')renderShowcase()}
+function show(id, selectedJob){['home','quoteEditor','archive','prices','backup','assistant','requests','showcase','invoices'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='archive')renderQuotes();if(id==='prices')renderPrices();if(id==='home')updateDashboard();if(id==='requests')renderRequests();if(id==='showcase')renderShowcase();if(id==='invoices')openInvoices(selectedJob)}
 function updateDashboard(){document.getElementById('countRequests').textContent=requests.filter(r=>!['Completata','Rifiutata'].includes(r.status)).length;document.getElementById('reqBadge').textContent=requests.filter(r=>!['Completata','Rifiutata'].includes(r.status)).length;document.getElementById('countQuotes').textContent=data.quotes.length;document.getElementById('countPrices').textContent=data.prices.length;document.getElementById('sumQuotes').textContent=money(data.quotes.reduce((s,q)=>s+q.total,0))}
 function newQuote(){currentId=null;currentLines=[];document.getElementById('quoteTitle').textContent='Nuovo preventivo';document.getElementById('qNumber').value='GM-'+new Date().getFullYear()+'-'+String(data.quotes.length+1).padStart(3,'0');document.getElementById('qDate').value=new Date().toISOString().slice(0,10);['qClient','qPhone','qAddress','qObject','qNotes'].forEach(x=>document.getElementById(x).value='');document.getElementById('qDiscount').value=0;document.getElementById('qVat').value=10;renderLines();searchPrices();calc();show('quoteEditor')}
 function addLine(v={}){currentLines.push({desc:v.desc||'',unit:v.unit||'m²',qty:v.qty===undefined?1:Number(v.qty)||0,price:Number(v.price)||0});renderLines();calc()}
@@ -170,7 +190,7 @@ function calc(){let sub=currentLines.reduce((s,l)=>s+l.qty*l.price,0),disc=sub*(
 function searchPrices(){let q=(document.getElementById('priceSearch').value||'').toLowerCase(),s=document.getElementById('priceResults');s.innerHTML='<option value="">Seleziona una voce…</option>';data.prices.filter(p=>(p.desc+' '+p.code+' '+p.category).toLowerCase().includes(q)).slice(0,100).forEach((p,i)=>{let o=document.createElement('option');o.value=data.prices.indexOf(p);o.textContent=`${p.code||''} ${p.desc} — ${p.unit} · ${money(p.price)}`;s.appendChild(o)})}
 function addSelectedPrice(){let i=document.getElementById('priceResults').value;if(i==='')return;let p=data.prices[Number(i)];addLine({desc:p.desc,unit:p.unit,price:p.price,qty:1})}
 function saveQuote(silent=false){if(!document.getElementById('qClient').value.trim()){alert('Inserisci il nome del cliente.');return}let c=calc(),q={id:currentId||Date.now(),number:document.getElementById('qNumber').value,date:document.getElementById('qDate').value,client:document.getElementById('qClient').value,phone:document.getElementById('qPhone').value,address:document.getElementById('qAddress').value,object:document.getElementById('qObject').value,notes:document.getElementById('qNotes').value,discount:Number(document.getElementById('qDiscount').value)||0,vat:Number(document.getElementById('qVat').value),lines:JSON.parse(JSON.stringify(currentLines)),...c};let previous=data.quotes.find(x=>x.id===q.id);q.token=previous?.token||secureToken();q.adminKey=previous?.adminKey||secureToken();q.confirmationLink=previous?.confirmationLink||'';let i=data.quotes.findIndex(x=>x.id===q.id);if(i>=0){let prev=data.quotes[i];q.status=prev.status||'bozza';q.revisions=Array.isArray(prev.revisions)?prev.revisions:[];const snap={savedAt:new Date().toISOString(),number:prev.number,client:prev.client,phone:prev.phone,address:prev.address,object:prev.object,notes:prev.notes,discount:prev.discount,vat:prev.vat,lines:JSON.parse(JSON.stringify(prev.lines||[])),total:prev.total};const changed=JSON.stringify({lines:prev.lines,notes:prev.notes,discount:prev.discount,vat:prev.vat,object:prev.object,client:prev.client,address:prev.address,phone:prev.phone})!==JSON.stringify({lines:q.lines,notes:q.notes,discount:q.discount,vat:q.vat,object:q.object,client:q.client,address:q.address,phone:q.phone});if(changed){q.revisions.push(snap);q.revisions=q.revisions.slice(-30);}data.quotes[i]=q;}else{q.revisions=[];data.quotes.push(q);}currentId=q.id;persist();if(!silent)alert('Preventivo salvato.');return q;}
-function renderQuotes(){let el=document.getElementById('quoteList');el.innerHTML='';if(!data.quotes.length){el.textContent='Nessun preventivo salvato.';return}data.quotes.slice().reverse().forEach(q=>{let d=document.createElement('div');d.className='quote-card';d.innerHTML=`<div class="between"><b>${esc(q.number)} · ${esc(q.client)}</b><b>${money(q.total)}</b></div><div class="muted">${esc(q.date)} · ${esc(q.object||'Lavori edili')}</div><div class="row" style="margin-top:9px"><button onclick="editQuote(${q.id})">Apri / modifica</button><button class="secondary" onclick="showRevisions(${q.id})">Versioni (${(q.revisions||[]).length})</button><button class="secondary" onclick="syncStatus(${q.id})">Verifica conferma</button><button class="secondary" onclick="deleteQuote(${q.id})">Elimina</button><select aria-label="Stato preventivo" onchange="setQuoteStatus(${q.id},this.value)"><option value="bozza" ${(!q.status||q.status==='bozza')?'selected':''}>Bozza</option><option value="inviato" ${q.status==='inviato'?'selected':''}>Inviato</option><option value="accettato" ${q.status==='accettato'?'selected':''}>Accettato</option><option value="rifiutato" ${q.status==='rifiutato'?'selected':''}>Rifiutato</option></select></div>`;el.appendChild(d)})}
+function renderQuotes(){let el=document.getElementById('quoteList');el.innerHTML='';if(!data.quotes.length){el.textContent='Nessun preventivo salvato.';return}data.quotes.slice().reverse().forEach(q=>{let d=document.createElement('div');d.className='quote-card';d.innerHTML=`<div class="between"><b>${esc(q.number)} · ${esc(q.client)}</b><b>${money(q.total)}</b></div><div class="muted">${esc(q.date)} · ${esc(q.object||'Lavori edili')}</div><div class="row" style="margin-top:9px"><button onclick="editQuote(${q.id})">Apri / modifica</button><button class="secondary" onclick="show('invoices', 'quote:${q.id}')">Fatture</button><button class="secondary" onclick="showRevisions(${q.id})">Versioni (${(q.revisions||[]).length})</button><button class="secondary" onclick="syncStatus(${q.id})">Verifica conferma</button><button class="secondary" onclick="deleteQuote(${q.id})">Elimina</button><select aria-label="Stato preventivo" onchange="setQuoteStatus(${q.id},this.value)"><option value="bozza" ${(!q.status||q.status==='bozza')?'selected':''}>Bozza</option><option value="inviato" ${q.status==='inviato'?'selected':''}>Inviato</option><option value="accettato" ${q.status==='accettato'?'selected':''}>Accettato</option><option value="rifiutato" ${q.status==='rifiutato'?'selected':''}>Rifiutato</option></select></div>`;el.appendChild(d)})}
 
 // Storico revisioni locale: ogni salvataggio modificato conserva la versione precedente.
 function showRevisions(id){
@@ -715,6 +735,175 @@ async function requestStatus(id,value){
  }catch(e){cloudMessage(e.message);renderRequests()}
  finally{cloudStatusBusy=false}
 }
+
+</script>
+<script>
+const inv = id => document.getElementById('inv' + id);
+const invoiceMoney = new Intl.NumberFormat('it-IT', {style:'currency',currency:'EUR'});
+let invoiceDb;
+let invoiceRenderVersion = 0;
+let invoiceUrls = [];
+function invoiceStore(store, mode, action) {
+  invoiceDb ||= new Promise((resolve, reject) => {
+    const open = indexedDB.open('gimmart-invoices', 1);
+    open.onupgradeneeded = () => {
+      open.result.createObjectStore('jobs', {autoIncrement:true});
+      open.result.createObjectStore('invoices', {keyPath:'id',autoIncrement:true})
+        .createIndex('job','job');
+    };
+    open.onsuccess = () => resolve(open.result);
+    open.onerror = () => { invoiceDb = null; reject(open.error); };
+  });
+  return invoiceDb.then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(store, mode);
+    const request = action(tx.objectStore(store));
+    tx.oncomplete = () => resolve(request.result);
+    tx.onabort = () => reject(tx.error);
+  }));
+}
+function invoiceStatus(message) { inv('Status').textContent = message; }
+async function openInvoices(selected = inv('Job').value) {
+  try {
+    const jobs = await invoiceStore('jobs','readonly', store => store.getAll());
+    const options = [new Option('Scegli un lavoro','')];
+    for (const quote of data.quotes) {
+      options.push(new Option([quote.client, quote.object, quote.number].filter(Boolean).join(' · '), 'quote:' + quote.id));
+    }
+    for (const job of jobs) options.push(new Option(job.name, job.id));
+    inv('Job').replaceChildren(...options);
+    inv('Job').value = options.some(option => option.value === selected) ? selected : '';
+    await renderInvoices();
+  } catch { invoiceStatus('Archivio fatture non disponibile in questo browser.'); }
+}
+async function renderInvoices() {
+  const version = ++invoiceRenderVersion;
+  const job = inv('Job').value;
+  const entries = job ? await invoiceStore('invoices','readonly', store => store.index('job').getAll(job)) : [];
+  if (version !== invoiceRenderVersion) return;
+  invoiceUrls.forEach(url => URL.revokeObjectURL(url));
+  invoiceUrls = [];
+  inv('Total').textContent = invoiceMoney.format(entries.reduce((sum, entry) => sum + entry.cents, 0) / 100);
+  const rows = entries.reverse().map(entry => {
+    const row = document.createElement('p');
+    row.textContent = [entry.supplier || 'Fattura', entry.number, entry.date, invoiceMoney.format(entry.cents / 100)].filter(Boolean).join(' · ');
+    if (entry.photo) {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(entry.photo);
+      invoiceUrls.push(link.href);
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = ' Apri foto';
+      row.append(link);
+    }
+    return row;
+  });
+  inv('List').replaceChildren(...rows);
+  if (!rows.length) inv('List').textContent = job ? 'Nessuna fattura salvata.' : 'Seleziona un lavoro o aggiungine uno.';
+}
+function invoiceCents(raw) {
+  const value = raw.trim().replace(/\s/g,'');
+  const normalized = value.includes(',') ? value.replace(/\./g,'').replace(',','.') : value;
+  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
+  const cents = Math.round(Number(normalized) * 100);
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+function parseInvoiceText(text) {
+  const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const number = text.match(/\bfattura\s+(?:n(?:umero)?\s*[.°º]?\s*)?([a-z0-9/-]*\d[a-z0-9/-]*)\b/i)?.[1];
+  const date = (lines.find(line => /\b(?:data|fattura)\b/i.test(line) && /\d[/.\-]\d/.test(line)) || '')
+    .match(/\b(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})\b/);
+  const dateValue = date && [date[3],date[2].padStart(2,'0'),date[1].padStart(2,'0')].join('-');
+  const amount = lines.find(line => /\b(?:totale\s+(?:fattura|documento|da\s+pagare)|importo\s+(?:totale|da\s+pagare))\b/i.test(line))
+    || lines.find(line => /^totale\s*[:€]?\s*\d/i.test(line));
+  const value = amount?.match(/\d[\d. ]*[,\.]\d{2}\b/g)?.at(-1);
+  const supplierLine = lines.find(line => /^(?:cedente(?:\/prestatore)?|fornitore|ragione sociale)\s*:\s*\S/i.test(line));
+  const supplier = supplierLine?.split(':').slice(1).join(':').trim()
+    || lines.slice(0,7).find(line => /\b(?:s\.?r\.?l\.?|s\.?p\.?a\.?|s\.?n\.?c\.?)\s*$/i.test(line));
+  return {Supplier:supplier, Number:number, Date:dateValue, Amount:value};
+}
+function loadInvoiceOcr() {
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise((resolve,reject) => {
+    const script = document.createElement('script');
+    script.src = './tesseract.min.js';
+    script.onload = resolve;
+    script.onerror = () => { script.remove(); reject(new Error('OCR non disponibile')); };
+    document.head.append(script);
+  });
+}
+inv('Job').onchange = () => renderInvoices().catch(() => invoiceStatus('Impossibile aprire le fatture del lavoro.'));
+inv('NewJob').onsubmit = async event => {
+  event.preventDefault();
+  const name = inv('JobName').value.trim();
+  if (!name) return;
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  try {
+    const id = 'job:' + crypto.randomUUID();
+    await invoiceStore('jobs','readwrite', store => store.add({id,name}));
+    inv('JobName').value = '';
+    await openInvoices(id);
+  } catch { invoiceStatus('Impossibile salvare il lavoro.'); }
+  finally { button.disabled = false; }
+};
+async function readInvoicePhoto() {
+  const photo = inv('Photo').files[0];
+  if (!photo) { invoiceStatus('Scegli una foto della fattura.'); return; }
+  const fields = ['Supplier','Number','Date','Amount'];
+  const controls = [...fields,'Photo','Read','Save'].map(inv);
+  controls.forEach(control => control.disabled = true);
+  invoiceStatus('Lettura della foto in corso…');
+  let worker;
+  try {
+    await loadInvoiceOcr();
+    const ocr = new URL('./', location.href);
+    worker = await Tesseract.createWorker('ita', 1, {
+      workerPath: new URL('worker.min.js', ocr).href,
+      corePath: new URL('tesseract-core-lstm.wasm.js', ocr).href,
+      langPath: ocr.href.replace(/\/$/, ''),
+      workerBlobURL: false
+    });
+    const result = await worker.recognize(photo);
+    const parsed = parseInvoiceText(result.data.text);
+    for (const field of fields) if (parsed[field] && !inv(field).value) inv(field).value = parsed[field];
+    invoiceStatus('Controlla i dati letti e completa i campi mancanti prima di salvare.');
+  } catch { invoiceStatus('Lettura non riuscita. Prova un’immagine JPEG o PNG oppure inserisci i dati a mano.'); }
+  finally {
+    controls.forEach(control => control.disabled = false);
+    if (worker) await worker.terminate().catch(() => {});
+  }
+}
+inv('Read').onclick = readInvoicePhoto;
+inv('Photo').onchange = () => {
+  inv('Form').querySelectorAll('input:not([type=file])').forEach(field => { field.value = ''; });
+  if (inv('Photo').files.length) readInvoicePhoto();
+};
+inv('Form').onsubmit = async event => {
+  event.preventDefault();
+  const job = inv('Job').value;
+  const cents = invoiceCents(inv('Amount').value);
+  if (!job || cents === null) {
+    invoiceStatus(!job ? 'Scegli il lavoro prima di salvare.' : 'Inserisci un importo valido, ad esempio 123,45.');
+    return;
+  }
+  const photo = inv('Photo').files[0] || null;
+  if (photo && !/^image\/(jpeg|png|webp|heic|heif|gif|avif|bmp)$/i.test(photo.type)) {
+    invoiceStatus('Scegli una foto JPEG, PNG o un altro formato fotografico supportato.');
+    return;
+  }
+  inv('Save').disabled = true;
+  inv('Read').disabled = true;
+  try {
+    await invoiceStore('invoices','readwrite', store => store.add({
+      job,cents,supplier:inv('Supplier').value.trim(),number:inv('Number').value.trim(),
+      date:inv('Date').value,photo
+    }));
+    inv('Form').reset();
+    invoiceStatus('Fattura salvata.');
+    await renderInvoices().catch(() => invoiceStatus('Fattura salvata. Riapri il lavoro per aggiornare il totale.'));
+  } catch { invoiceStatus('Impossibile salvare la fattura. I dati inseriti sono ancora nel modulo.'); }
+  finally { inv('Save').disabled = false; inv('Read').disabled = false; }
+};
 
 </script>
 </body></html>
